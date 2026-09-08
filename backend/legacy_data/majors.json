@@ -1,0 +1,62 @@
+[
+  {
+    "id": "2",
+    "name": "Computer Science"
+  },
+  {
+    "id": "3",
+    "name": "Computer Science + Physics"
+  },
+  {
+    "id": "4",
+    "name": "Computer Science + Advertising"
+  },
+  {
+    "id": "5",
+    "name": "Computer Science + Animal Sciences"
+  },
+  {
+    "id": "6",
+    "name": "Computer Science + Anthropology"
+  },
+  {
+    "id": "7",
+    "name": "Computer Science + Astronomy"
+  },
+  {
+    "id": "8",
+    "name": "Computer Science + Bioengineering"
+  },
+  {
+    "id": "9",
+    "name": "Computer Science + Chemistry"
+  },
+  {
+    "id": "10",
+    "name": "Computer Science + Crop Sciences"
+  },
+  {
+    "id": "11",
+    "name": "Computer Science + Economics"
+  },
+  {
+    "id": "12",
+    "name": "Computer Science + Education"
+  },
+  {
+    "id": "13",
+    "name": "Computer Science + Geography & Geographic Information Science"
+  },
+  {
+    "id": "14",
+    "name": "Computer Science + Linguistics"
+  },
+  {
+    "id": "15",
+    "name": "Computer Science + Music"
+  },
+  {
+    "id": "16",
+    "name": "Computer Science + Philosophy"
+  }
+]

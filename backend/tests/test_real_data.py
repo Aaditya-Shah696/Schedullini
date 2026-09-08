@@ -1,0 +1,293 @@
+"""The real-data integration test.
+
+The deterministic suite otherwise runs entirely against the synthetic
+`mini_catalog` fixture, which is blind to bugs that only appear with real
+course data and real profiles. This module seeds the actual legacy catalog
++ curated requirements YAML once per session and exercises
+generate/undo/coverage against it.
+
+Marked `real_data` (see pytest.ini) but NOT deselected by default — it is
+deterministic (no network, no LLM), just slower than the synthetic suite.
+"""
+
+from __future__ import annotations
+
+import uuid
+
+import pytest
+from django.core.management import call_command
+from django.db import transaction
+
+from accounts.models import CompletedCourse, Profile
+from catalog.models import Course, Major
+from core.exceptions import ConfirmationRequired, HardViolation
+from core.ops import parse_ops
+from core.terms import current_term, term_sort_key
+from planning import services
+from planning.engine import engine_for
+from planning.models import PlanCourse
+from planning.validator import validate_board
+
+pytestmark = [pytest.mark.real_data, pytest.mark.django_db]
+
+
+@pytest.fixture(scope="module")
+def real_catalog(django_db_setup, django_db_blocker):
+    """Seed the real legacy catalog + curated requirements YAML ONCE for
+    this module (expensive: ~1300 courses). Committed at a SAVEPOINT inside
+    an outer atomic block explicitly rolled back at teardown — per-test
+    transactions nest inside it and see the seeded data, but other test
+    modules are never polluted. Never touches the dev db.sqlite3 —
+    pytest-django points DATABASE_URL at a dedicated test database.
+
+    Uses `with transaction.atomic():` (not manual __enter__/__exit__) so
+    __exit__ always runs even if a seed command raises before `yield`,
+    guaranteeing the outer transaction rolls back."""
+    with django_db_blocker.unblock(), transaction.atomic():
+        call_command("seed_from_legacy", verbosity=0)
+        call_command("load_requirements", **{"all": True}, verbosity=0)
+        yield
+        transaction.set_rollback(True)
+
+
+def test_real_catalog_fixture_pattern_rolls_back_on_setup_failure(db, django_db_blocker):
+    """Regression: a `with django_db_blocker.unblock(),
+    transaction.atomic(): ...; yield` generator that raises BEFORE reaching
+    `yield` must not leak anything it wrote."""
+    from django.core.management.base import CommandError
+
+    def _broken_setup():
+        with django_db_blocker.unblock(), transaction.atomic():
+            Course.objects.create(code="ZZ 999", subject="ZZ", number=999, title="should not survive")
+            call_command("load_requirements", "requirements_data/does_not_exist.yaml")  # raises CommandError
+            yield  # pragma: no cover -- never reached
+
+    gen = _broken_setup()
+    with pytest.raises(CommandError):
+        next(gen)
+
+    assert not Course.objects.filter(code="ZZ 999").exists()
+
+
+@pytest.fixture
+def cs_major(real_catalog):
+    return Major.objects.get(name="Computer Science")
+
+
+def _profile(major, **kwargs):
+    defaults = dict(
+        user_id=uuid.uuid4(), email="realdata@test.edu", major=major, catalog_year="2024", max_credits=17,
+    )
+    defaults.update(kwargs)
+    return Profile.objects.create(**defaults)
+
+
+def _complete(profile, code, term):
+    CompletedCourse.objects.create(profile=profile, code=code, term=term, source="manual")
+
+
+def _generate(user_id, **constraints):
+    """Run generate_into_plan, transparently accepting the confirm gate a
+    non-empty board triggers (mirrors what the UI/agent do on Accept)."""
+    try:
+        return services.generate_into_plan(user_id, constraints=constraints or None)
+    except ConfirmationRequired as e:
+        return services.generate_into_plan(user_id, constraints=constraints or None, confirm_token=e.token)
+
+
+# --- scenario 1: returning_student -------------------------------------------
+
+
+def test_returning_student_generates_without_hard_violations(cs_major):
+    """A student whose start_term is now in the PAST must not make
+    generate_into_plan reject its own output (placing courses into
+    now-locked terms). A manually-planned course in a now-locked term must
+    survive regeneration untouched (locked_placements)."""
+    profile = _profile(cs_major, start_term="Fall 2024", grad_term="Spring 2028")
+    for code, term in [
+        ("CS 124", "Fall 2024"), ("CS 128", "Spring 2025"),
+        ("MATH 221", "Fall 2024"), ("MATH 231", "Spring 2025"),
+    ]:
+        _complete(profile, code, term)
+    plan = services.get_active_plan(str(profile.user_id))
+    PlanCourse.objects.create(plan=plan, code="CS 173", term="Spring 2025", position=0)  # locked planned course
+
+    result = _generate(str(profile.user_id))
+    assert result["applied"] is True
+    generated = result["generated"]
+
+    plan.refresh_from_db()
+    engine = engine_for(services.requirement_set_for(profile)[0])
+    state = services.board_state_for(plan, profile)
+    violations = validate_board(state, engine, check_requirements=True)
+    hard = [v for v in violations if v.severity == "hard"]
+    assert hard == [], hard
+
+    # The locked planned course is untouched.
+    assert "CS 173" in state.planned.get("Spring 2025", [])
+
+    # Nothing was placed before the (clamped) current term.
+    ct = current_term()
+    for term, codes in state.planned.items():
+        if term == "Spring 2025":  # the pre-existing locked placement, not new output
+            continue
+        if codes:
+            assert term_sort_key(term) >= term_sort_key(ct), f"placed into past term {term}: {codes}"
+
+    # every newly-placed course either satisfies prereqs from an earlier term or is recorded as PREREQ_UNMET
+    prereq_unmet_subjects = {v.subject for v in violations if v.type == "prereq_unmet"}
+    for term in sorted(state.planned, key=term_sort_key):
+        for code in state.planned[term]:
+            earlier = {c for t, codes in state.planned.items() if term_sort_key(t) < term_sort_key(term) for c in codes}
+            earlier |= set(state.completed)
+            if not engine.prereqs_met(code, earlier) and code not in prereq_unmet_subjects:
+                pytest.fail(f"{code} in {term} has unmet prereqs with no recorded PREREQ_UNMET violation")
+
+    # a gap here (capacity-constrained: 2024 start, fixed 2028 grad) must be explained by unplaced/suggestions, never silently dropped
+    gaps = {v.subject for v in violations if v.type == "requirement_gap"}
+    if gaps:
+        assert generated["unplaced"] or generated["suggestions"], gaps
+
+
+# --- scenario 2: coverage_consistency -----------------------------------------
+
+
+def test_coverage_consistency_gaps_are_always_explained(cs_major):
+    """engine.coverage / validate_board / the generator's own accounting must
+    never silently disagree: any requirement gap left after generation is
+    named in unplaced or suggestions (mirrors test_generator.py's synthetic
+    property test, against the REAL catalog and REAL requirement YAML)."""
+    profile = _profile(cs_major, start_term=current_term(), grad_term="Spring 2031")  # generous runway
+    result = _generate(str(profile.user_id))
+    generated = result["generated"]
+
+    plan = services.get_active_plan(str(profile.user_id))
+    engine = engine_for(services.requirement_set_for(profile)[0])
+    state = services.board_state_for(plan, profile)
+    coverage = engine.coverage(state.all_taken())
+    violations = validate_board(state, engine, check_requirements=True)
+
+    blocking = [v for v in violations if v.type in ("duplicate_placement", "unknown_course", "malformed_op")]
+    assert blocking == [], blocking
+
+    incomplete_computed = [p for p in coverage if p.computed and not p.complete]
+    if incomplete_computed:
+        assert generated["unplaced"] or generated["suggestions"], [p.key for p in incomplete_computed]
+
+
+# --- scenario 3: elective_split -----------------------------------------------
+
+
+def test_elective_split_between_tech_and_advanced_electives(cs_major):
+    """cs_tech_electives and cs_advanced_electives share an identical filter
+    (CS, 400-499) — 8 taken CS 4xx courses must complete BOTH, and no CS 5xx
+    course may appear as a candidate for either."""
+    cs4xx = list(
+        Course.objects.filter(subject="CS", number__gte=400, number__lt=500)
+        .exclude(number__in=[421, 491, 497, 499])
+        .order_by("number")
+        .values_list("code", flat=True)[:8]
+    )
+    assert len(cs4xx) == 8, "fixture assumption: real catalog has >= 8 non-excluded CS 4xx courses"
+
+    profile = _profile(cs_major)
+    for code in cs4xx:
+        _complete(profile, code, "")  # transfer-style, term-agnostic
+
+    engine = engine_for(services.requirement_set_for(profile)[0])
+    coverage = {p.key: p for p in engine.coverage(set(cs4xx))}
+    assert coverage["cs_tech_electives"].complete
+    assert coverage["cs_advanced_electives"].complete
+    assert set(coverage["cs_tech_electives"].satisfied_by) & set(coverage["cs_advanced_electives"].satisfied_by) == set()
+
+    for key in ("cs_tech_electives", "cs_advanced_electives"):
+        candidates = engine.candidates_for(key, set(cs4xx))
+        grad_level = [c for c in candidates if (info := engine.catalog.get(c)) and info.number >= 500]
+        assert grad_level == [], f"{key} candidate pool leaked graduate courses: {grad_level}"
+
+
+# --- scenario 4: gened_overlap -------------------------------------------------
+
+
+def test_gened_overlap_does_not_double_select(cs_major):
+    """science_elective (n=1) and natural_sci_tech (n=2) share a gened_key
+    (real CS BS 2024 YAML). PHYS 211+212 already satisfy natural_sci_tech's
+    n_required=2; science_elective must recognize this instead of demanding
+    a 3rd course.
+
+    Out of scope: a course that legitimately carries natural_sci_tech while
+    selected for an unrelated requirement (multi-tagged gened courses) —
+    this test only covers what these two overlapping requirements would
+    claim."""
+    from planning.generator import GenerationRequest, select_courses
+
+    profile = _profile(cs_major, start_term=current_term(), grad_term="Spring 2032")
+    engine = engine_for(services.requirement_set_for(profile)[0])
+
+    coverage = {p.key: p for p in engine.coverage({"PHYS 211", "PHYS 212"})}
+    assert coverage["science_elective"].complete
+    assert coverage["natural_sci_tech"].complete
+    assert set(coverage["science_elective"].satisfied_by) | set(coverage["natural_sci_tech"].satisfied_by) == {
+        "PHYS 211", "PHYS 212",
+    }
+
+    # generator selects PHYS 211/212 for cs_foundational_math_science; must not
+    # additionally select for science_elective/natural_sci_tech (already complete)
+    gen_req = GenerationRequest(start_term=current_term(), grad_term="Spring 2032", max_credits=17)
+    selected, _ = select_courses(engine, gen_req)
+    assert {"PHYS 211", "PHYS 212"} <= set(selected)
+
+
+# --- scenario 5: undo_interleaved ----------------------------------------------
+
+
+def test_undo_interleaved_never_500s(cs_major):
+    """(add -> move -> undo -> undo) round-trips cleanly; a manual re-add
+    that conflicts with a later undo's assumptions raises a 422
+    HardViolation, never an unhandled 500."""
+    profile = _profile(cs_major, start_term="Fall 2026", grad_term="Fall 2030")
+    user = str(profile.user_id)
+
+    services.apply_batch(user, parse_ops([{"op": "add", "code": "CS 225", "term": "Fall 2026"}]), actor="user")
+    services.apply_batch(
+        user, parse_ops([{"op": "move", "code": "CS 225", "from_term": "Fall 2026", "to_term": "Spring 2027"}]),
+        actor="user",
+    )
+    services.undo_last(user)
+    services.undo_last(user)
+    assert services.get_active_plan(user).courses.count() == 0
+
+    services.apply_batch(user, parse_ops([{"op": "add", "code": "CS 225", "term": "Fall 2026"}]), actor="user")
+    services.apply_batch(
+        user, parse_ops([{"op": "move", "code": "CS 225", "from_term": "Fall 2026", "to_term": "Spring 2027"}]),
+        actor="user",
+    )
+    plan = services.get_active_plan(user)
+    # simulate a concurrent out-of-band relocation so the latest event's inverse names a term the course isn't in
+    plan.courses.filter(code="CS 225", term="Spring 2027").update(term="Fall 2027")
+    with pytest.raises(HardViolation):
+        services.undo_last(user)
+
+
+# --- scenario 6: total_credits -------------------------------------------------
+
+
+def test_total_credits_reached_or_shortfall_reported(cs_major):
+    """The generated plan either reaches the requirement set's total credit
+    floor, or reports the exact shortfall via credits_short — never a silent
+    under-count."""
+    profile = _profile(cs_major, start_term=current_term(), grad_term="Spring 2032")  # 6-year runway
+    result = _generate(str(profile.user_id))
+    generated = result["generated"]
+
+    plan = services.get_active_plan(str(profile.user_id))
+    engine = engine_for(services.requirement_set_for(profile)[0])
+    state = services.board_state_for(plan, profile)
+    total = engine.total_taken_credits(state.all_taken())
+    req_total = engine.req_set.total_credits
+
+    assert "credits_short" in generated
+    if total >= req_total:
+        assert generated["credits_short"] == 0
+    else:
+        assert generated["credits_short"] == pytest.approx(req_total - total, abs=0.5)

@@ -1,0 +1,10 @@
+from django.urls import path
+
+from planning import views
+
+urlpatterns = [
+    path("plan", views.plan, name="plan"),
+    path("plan/edits", views.plan_edits, name="plan_edits"),
+    path("plan/undo", views.plan_undo, name="plan_undo"),
+    path("plan/progress", views.plan_progress, name="plan_progress"),
+]

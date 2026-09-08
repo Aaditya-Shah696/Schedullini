@@ -1,0 +1,92 @@
+// DEV_USER_ID and `supabase` are module-level constants read at import time,
+// so each branch mocks "./supabase" and re-imports AuthContext fresh via
+// vi.resetModules() + a dynamic import.
+import { act, renderHook, waitFor } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+async function loadAuthContext(mock: {
+  DEV_USER_ID: string | null;
+  supabase: unknown;
+}) {
+  vi.resetModules();
+  vi.doMock("./supabase", () => ({
+    ...mock,
+    getAccessToken: vi.fn().mockResolvedValue(null),
+  }));
+  return import("./AuthContext");
+}
+
+function fakeSupabase(session: { user: { email: string } } | null) {
+  return {
+    auth: {
+      getSession: vi.fn().mockResolvedValue({ data: { session } }),
+      onAuthStateChange: vi.fn().mockReturnValue({ data: { subscription: { unsubscribe: vi.fn() } } }),
+      signOut: vi.fn().mockResolvedValue({}),
+    },
+  };
+}
+
+describe("AuthContext", () => {
+  beforeEach(() => {
+    vi.resetModules();
+  });
+
+  afterEach(() => {
+    vi.doUnmock("./supabase");
+  });
+
+  it("dev bypass: ready and signed in immediately, no Supabase involved", async () => {
+    const { AuthProvider, useAuth } = await loadAuthContext({ DEV_USER_ID: "dev-user-1", supabase: null });
+    const { result } = renderHook(() => useAuth(), { wrapper: AuthProvider });
+
+    expect(result.current.ready).toBe(true);
+    expect(result.current.signedIn).toBe(true);
+    expect(result.current.email).toBe("dev@localhost");
+  });
+
+  it("neither Supabase nor dev bypass configured: ready immediately, but signed OUT", async () => {
+    const { AuthProvider, useAuth } = await loadAuthContext({ DEV_USER_ID: null, supabase: null });
+    const { result } = renderHook(() => useAuth(), { wrapper: AuthProvider });
+
+    expect(result.current.ready).toBe(true);
+    expect(result.current.signedIn).toBe(false);
+    expect(result.current.email).toBeNull();
+  });
+
+  it("Supabase configured with an existing session: ready flips true once getSession resolves, signed in", async () => {
+    const client = fakeSupabase({ user: { email: "student@illinois.edu" } });
+    const { AuthProvider, useAuth } = await loadAuthContext({ DEV_USER_ID: null, supabase: client });
+    const { result } = renderHook(() => useAuth(), { wrapper: AuthProvider });
+
+    // Starts not-ready — an async session check is genuinely pending.
+    expect(result.current.ready).toBe(false);
+
+    await waitFor(() => expect(result.current.ready).toBe(true));
+    expect(result.current.signedIn).toBe(true);
+    expect(result.current.email).toBe("student@illinois.edu");
+  });
+
+  it("Supabase configured with no session: ready flips true, signed out", async () => {
+    const client = fakeSupabase(null);
+    const { AuthProvider, useAuth } = await loadAuthContext({ DEV_USER_ID: null, supabase: client });
+    const { result } = renderHook(() => useAuth(), { wrapper: AuthProvider });
+
+    await waitFor(() => expect(result.current.ready).toBe(true));
+    expect(result.current.signedIn).toBe(false);
+    expect(result.current.email).toBeNull();
+  });
+
+  it("signOut clears signedIn when Supabase is configured", async () => {
+    const client = fakeSupabase({ user: { email: "student@illinois.edu" } });
+    const { AuthProvider, useAuth } = await loadAuthContext({ DEV_USER_ID: null, supabase: client });
+    const { result } = renderHook(() => useAuth(), { wrapper: AuthProvider });
+    await waitFor(() => expect(result.current.ready).toBe(true));
+
+    await act(async () => {
+      await result.current.signOut();
+    });
+
+    expect(client.auth.signOut).toHaveBeenCalledTimes(1);
+    expect(result.current.signedIn).toBe(false);
+  });
+});

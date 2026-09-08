@@ -1,0 +1,114 @@
+# Mathematics & Computer Science, BSLAS — catalog year 2024.
+#
+# Sourced from the published UIUC catalog (Mathematics & Computer Science,
+# BSLAS: https://catalog.illinois.edu/undergraduate/eng_las/mathematics-computer-science-bslas/).
+# A DIFFERENT, LAS-housed program from Computer Science, BS (Grainger,
+# cs_bs_2024.yaml) — different core courses, different total credits (120 vs
+# 128), different orientation sequence (LAS 101, not ENG 100/CS 210). It
+# shares UIUC's campus gened taxonomy with cs_bs_2024 (same 10 categories,
+# matching credit minimums), so this file inherits the 10 gened_category
+# requirements from cs_bs_2024.yaml via `extends:` and overrides every
+# Grainger-CS-specific key with this program's own requirements.
+#
+# Credit-hour figures for individual courses are approximate — the published
+# curriculum table gives combined ranges for some groups (e.g. "CS 233 & CS
+# 341 OR CS 340 + two 400-level: 8-11 hours"), and min_credits isn't
+# schema-cross-checked against listed courses for course_list requirements
+# (see catalog/requirement_schema.py) — so treat min_credits here as
+# advisory, and verify the specific course list against the current catalog
+# before relying on it for a real degree audit.
+
+major: "Computer Science + Mathematics"
+catalog_year: "2024"
+total_credits: 120
+extends: cs_bs_2024
+
+requirements:
+  # -- Overrides every Grainger-CS-specific base key (reusing the same key
+  # names, since removal isn't supported by resolve_extends — see
+  # requirement_schema.py). The 10 gened_category keys are NOT listed here,
+  # so they pass through from cs_bs_2024.yaml unchanged.
+
+  - key: cs_tech_core
+    label: Mathematics & Computer Science Core
+    kind: course_list
+    n_required: 13
+    min_credits: 42
+    courses:
+      - { code: MATH 220, alts: [MATH 221] }
+      - { code: MATH 231 }
+      - { code: MATH 241 }
+      - { code: CS 124 }
+      - { code: CS 128 }
+      - { code: MATH 314 }
+      - { code: CS 173 }
+      - { code: CS 225 }
+      - { code: CS 222 }
+      - { code: CS 233 }
+      - { code: CS 341 }
+      - { code: CS 357, alts: [MATH 357] }
+      - { code: CS 374 }
+    unmodeled: >-
+      CS 233 & CS 341 is the default path; a student may instead take CS 340
+      plus two 400-level CS courses — ask before flagging this as a gap if
+      CS 341 isn't present. CS 421, CS 450, and the MATH 257/415/416 choice
+      are tracked separately below (see cs_foundational_math_science).
+
+  - key: cs_foundational_math_science
+    label: Foundational Theory Requirements
+    kind: course_list
+    n_required: 3
+    min_credits: 9
+    courses:
+      - { code: CS 421 }
+      - { code: CS 450 }
+      - { code: MATH 257, alts: [MATH 415, MATH 416] }
+
+  - key: cs_orientation_professional_development
+    label: Orientation
+    kind: course_list
+    n_required: 1
+    min_credits: 1
+    courses:
+      - { code: CS 100 }
+    unmodeled: >-
+      The published curriculum's primary path is LAS 101 (1 hour), with LAS
+      100 & LAS 101 together (3 hours) or LAS 102 alone (1 hour) as
+      alternatives -- CS 100 (modeled above, matching cs_bs_2024.yaml's own
+      style of picking the CS-department course as the checkable one) is
+      explicitly listed as an equally-valid optional substitute. Any of the
+      four satisfies this requirement; only CS 100 is auto-detected.
+
+  - key: cs_tech_electives
+    label: "Advanced Math & CS Electives — Groups I-III"
+    kind: unmodeled
+    unmodeled: >-
+      18 hours minimum across cs_tech_electives + cs_advanced_electives:
+      one course from each of five groups, plus one additional 400-level
+      course. Group I: CS 361, MATH 461, or STAT 400/MATH 463. Group II:
+      MATH 412, MATH 413, MATH 417, or MATH 427. Group III: MATH 441, MATH
+      446, or MATH 484. This "one-per-disjoint-group" shape isn't expressible
+      by credits_filter (which counts matches against a single subject/level
+      filter, not named disjoint groups) — surface the group list verbally
+      and let the student self-report progress until the schema grows group
+      support.
+
+  - key: cs_advanced_electives
+    label: "Advanced Math & CS Electives — Groups IV-V + 400-level"
+    kind: unmodeled
+    unmodeled: >-
+      Continuation of cs_tech_electives' 18-hour requirement. Group IV: MATH
+      424, MATH 444, or MATH 447. Group V: MATH 414, CS/MATH 473, CS/MATH
+      475, CS 476, or CS 477. Plus one additional 400-level CS or MATH course
+      beyond the five group picks.
+
+  - key: science_elective
+    label: Approved Science Elective
+    kind: unmodeled
+    unmodeled: >-
+      Not a separate line item in the published Mathematics & Computer
+      Science, BSLAS curriculum (unlike Computer Science, BS) — the campus
+      Natural Sciences & Technology gened requirement (inherited below)
+      already covers this for this program. Kept as an explicit override
+      (rather than silently inherited from cs_bs_2024) so the distinction is
+      visible in this file, not just implied by its absence.

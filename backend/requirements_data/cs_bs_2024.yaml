@@ -1,0 +1,169 @@
+# Computer Science, BS (Grainger) — catalog year 2024.
+# Curated from the v1 Neo4j export (course_requirements.json / requirements.json)
+# and the Grainger CS degree map. Validated by catalog/requirement_schema.py:
+# every code must exist in the courses table; totals must be consistent.
+#
+# `unmodeled:` prose is the honesty valve — rules the filter DSL can't express.
+# The engine excludes pure-unmodeled requirements from coverage math and
+# surfaces the prose verbally through the agent.
+
+major: Computer Science
+catalog_year: "2024"
+total_credits: 128
+
+requirements:
+  - key: cs_tech_core
+    label: Computer Science Technical Core
+    kind: course_list
+    n_required: 11
+    min_credits: 35
+    courses:
+      - { code: CS 124 }
+      - { code: CS 128 }
+      - { code: CS 173, alts: [MATH 213] }
+      - { code: CS 222 }
+      - { code: CS 225 }
+      - { code: CS 233 }
+      - { code: CS 341 }
+      - { code: CS 357 }
+      - { code: CS 361, alts: [STAT 361, ECE 313] }
+      - { code: CS 374 }
+      - { code: CS 421 }
+
+  - key: cs_foundational_math_science
+    label: Foundational Mathematics and Science
+    kind: course_list
+    n_required: 6
+    min_credits: 22
+    courses:
+      - { code: MATH 221, alts: [MATH 220] }
+      - { code: MATH 231 }
+      - { code: MATH 241 }
+      - { code: MATH 257, alts: [MATH 415, MATH 416] }
+      - { code: PHYS 211 }
+      - { code: PHYS 212 }
+
+  - key: cs_orientation_professional_development
+    label: Orientation and Professional Development
+    kind: course_list
+    n_required: 2
+    min_credits: 0
+    courses:
+      - { code: ENG 100, alts: [ENG 300] }
+      - { code: CS 210, alts: [CS 211] }
+
+  - key: cs_tech_electives
+    label: Computer Science Technical Electives
+    kind: credits_filter
+    n_required: 6
+    min_credits: 18
+    filter:
+      subject: CS
+      level_gte: 400
+      level_lt: 500
+      exclude: [CS 421, CS 491, CS 497, CS 499]
+    unmodeled: >-
+      At least one technical elective must be a 4-credit "project" course
+      (a 400-level course with a substantial lab/project component). Focus-area
+      groupings are advisory and not modeled here.
+
+  - key: cs_advanced_electives
+    label: Advanced Electives
+    kind: credits_filter
+    n_required: 2
+    min_credits: 6
+    filter:
+      level_gte: 400
+      level_lt: 500
+      include: [CS 397]
+      exclude: [CS 421, CS 491, CS 497, CS 499]
+    unmodeled: >-
+      Must be taken for a letter grade; the engine doesn't track grading
+      basis. Distinct from courses used for technical electives (enforced —
+      the two buckets draw from the same single-count pool). At most 6
+      combined credit hours of CS 397 may count across technical electives
+      and advanced electives together; the engine caps neither bucket's
+      CS 397 credits individually, so a student using more than 6 total
+      should confirm with an advisor.
+
+  - key: science_elective
+    label: Approved Science Elective
+    kind: gened_category
+    gened_key: natural_sci_tech
+    n_required: 1
+    min_credits: 3
+    unmodeled: >-
+      Must come from the approved science elective list; ASTR 100, PHYS 101,
+      PHYS 102 and CHEM 101 do not count.
+
+  - key: comp_1
+    label: Composition I
+    kind: gened_category
+    gened_key: comp_1
+    n_required: 1
+    min_credits: 4
+
+  - key: adv_comp
+    label: Advanced Composition
+    kind: gened_category
+    gened_key: adv_comp
+    n_required: 1
+    min_credits: 3
+
+  - key: humanities_arts
+    label: Humanities & the Arts
+    kind: gened_category
+    gened_key: humanities_arts
+    n_required: 2
+    min_credits: 6
+
+  - key: natural_sci_tech
+    label: Natural Sciences & Technology
+    kind: gened_category
+    gened_key: natural_sci_tech
+    n_required: 2
+    min_credits: 6
+
+  - key: social_behavioral
+    label: Social & Behavioral Sciences
+    kind: gened_category
+    gened_key: social_behavioral
+    n_required: 2
+    min_credits: 6
+
+  - key: non_western_culture
+    label: "Cultural Studies: Non-Western Cultures"
+    kind: gened_category
+    gened_key: non_western_culture
+    n_required: 1
+    min_credits: 3
+
+  - key: us_minority_culture
+    label: "Cultural Studies: US Minority Cultures"
+    kind: gened_category
+    gened_key: us_minority_culture
+    n_required: 1
+    min_credits: 3
+
+  - key: western_comp_culture
+    label: "Cultural Studies: Western/Comparative Cultures"
+    kind: gened_category
+    gened_key: western_comp_culture
+    n_required: 1
+    min_credits: 3
+
+  - key: quantitative_reasoning
+    label: Quantitative Reasoning
+    kind: gened_category
+    gened_key: quantitative_reasoning
+    n_required: 2
+    min_credits: 6
+
+  - key: language_req
+    label: Language Requirement
+    kind: unmodeled
+    unmodeled: >-
+      Completion of a third semester (or third year of high school study) of a
+      language other than English. Most students satisfy this in high school —
+      confirm with the student before counting it as a gap; if unmet, three
+      college terms (~12 credits) of one language are required.

@@ -1,0 +1,14 @@
+# Local best-effort secrets gate. CI's `secrets-scan` job
+# (.github/workflows/ci.yml, gitleaks/gitleaks-action) is the authoritative
+# gate; this is a fast-feedback mirror for contributors with `gitleaks` on
+# PATH. Skips (exit 0) if gitleaks isn't installed.
+#
+# Setup: pip install pre-commit && pre-commit install
+repos:
+  - repo: local
+    hooks:
+      - id: gitleaks
+        name: gitleaks secret scan
+        entry: bash scripts/gitleaks-precommit.sh
+        language: system
+        pass_filenames: false

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<course id="233">
+  <label>CS 233</label>
+  <description>Computer Architecture. Prerequisite: CS 225. Credit or concurrent registration in CS 225. 4 hours.</description>
+  <creditHours>4 hours.</creditHours>
+  <genEdCategories>
+    <category id="CS">
+      <description>Cultural Studies</description>
+      <ns2:genEdAttributes xmlns:ns2="http://rest.cis.illinois.edu">
+        <genEdAttribute code="1WCC">Cultural Studies - Western</genEdAttribute>
+      </ns2:genEdAttributes>
+    </category>
+    <category id="ZZ">
+      <description>Unmapped Test Category</description>
+      <ns2:genEdAttributes xmlns:ns2="http://rest.cis.illinois.edu">
+        <genEdAttribute code="9ZZ">An attribute code with no known mapping</genEdAttribute>
+      </ns2:genEdAttributes>
+    </category>
+  </genEdCategories>
+</course>

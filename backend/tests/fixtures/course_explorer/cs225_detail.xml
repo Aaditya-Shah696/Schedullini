@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<course id="225">
+  <label>CS 225</label>
+  <description>Data Structures. Prerequisite: CS 128 and CS 173. 4 hours.</description>
+  <creditHours>4 hours.</creditHours>
+  <genEdCategories>
+    <category id="QR">
+      <description>Quantitative Reasoning</description>
+      <ns2:genEdAttributes xmlns:ns2="http://rest.cis.illinois.edu">
+        <genEdAttribute code="1QR2">Quantitative Reasoning II</genEdAttribute>
+      </ns2:genEdAttributes>
+    </category>
+  </genEdCategories>
+</course>

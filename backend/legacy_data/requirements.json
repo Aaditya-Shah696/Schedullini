@@ -1,0 +1,107 @@
+[
+    {
+        "id": 8,
+        "display_name": "Composition I",
+        "id_name": "comp_1",
+        "total_course_req": 1,
+        "total_credit_req": 4
+    },
+    {
+        "id": 9,
+        "display_name": "Advanced Composition",
+        "id_name": "adv_comp",
+        "total_course_req": 1,
+        "total_credit_req": 3
+    },
+    {
+        "id": 10,
+        "display_name": "Humanities & the Arts",
+        "id_name": "humanities_arts",
+        "total_course_req": 2,
+        "total_credit_req": 6
+    },
+    {
+        "id": 11,
+        "display_name": "Natural Sciences & Technology",
+        "id_name": "natural_sci_tech",
+        "total_course_req": 2,
+        "total_credit_req": 6
+    },
+    {
+        "id": 12,
+        "display_name": "Social & Behavioral Sciences",
+        "id_name": "social_behavioral",
+        "total_course_req": 2,
+        "total_credit_req": 6
+    },
+    {
+        "id": 13,
+        "display_name": "Cultural Studies: Non-Western Cultures",
+        "id_name": "non_western_culture",
+        "total_course_req": 1,
+        "total_credit_req": 3
+    },
+    {
+        "id": 14,
+        "display_name": "Cultural Studies: US Minority Cultures",
+        "id_name": "us_minority_culture",
+        "total_course_req": 1,
+        "total_credit_req": 3
+    },
+    {
+        "id": 15,
+        "display_name": "Cultural Studies: Western/Comparative Cultures",
+        "id_name": "western_comp_culture",
+        "total_course_req": 1,
+        "total_credit_req": 3
+    },
+    {
+        "id": 16,
+        "display_name": "Quantitative Reasoning",
+        "id_name": "quantitative_reasoning",
+        "total_course_req": 2,
+        "total_credit_req": 6
+    },
+    {
+        "id": 17,
+        "display_name": "Language Requirement",
+        "id_name": "language_req",
+        "total_course_req": 3,
+        "total_credit_req": 15
+    },
+    {
+        "id": 4,
+        "display_name": "Computer Science Foundational Mathematics and Science",
+        "id_name": "cs_foundational_math_science",
+        "total_course_req": 6,
+        "total_credit_req": 25
+    },
+    {
+        "id": 3,
+        "display_name": "Computer Science Technical Core",
+        "id_name": "cs_tech_core",
+        "total_course_req": 11,
+        "total_credit_req": 35
+    },
+    {
+        "id": 5,
+        "display_name": "Computer Science Orientation and Professional Development",
+        "id_name": "cs_orientation_professional_development",
+        "total_course_req": 2,
+        "total_credit_req": 3
+    },
+    {
+        "id": 6,
+        "display_name": "Computer Science Technical Electives",
+        "id_name": "cs_tech_electives",
+        "total_course_req": 6,
+        "total_credit_req": 18
+    },
+    {
+        "id": 7,
+        "display_name": "Computer Science Advanced Electives",
+        "id_name": "cs_advanced_electives",
+        "total_course_req": 2,
+        "total_credit_req": 6
+    }
+]

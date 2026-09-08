@@ -1,0 +1,79 @@
+name: nightly live suite + evals
+
+# The live suite runs nightly against the real provider, never silently
+# skipped — a missing key fails the job. Model-agnostic: runs under each
+# provider (Gemini default, Anthropic optional). Evals track task success,
+# $/turn, latency, and cache hit rate per model, cross-provider.
+
+on:
+  schedule:
+    - cron: "17 8 * * *" # 08:17 UTC daily
+  workflow_dispatch:
+    inputs:
+      models:
+        description: "Comma-separated model ids to compare (cross-provider)"
+        default: "gemini-3-flash-preview,claude-opus-4-8"
+
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        provider: [gemini, anthropic]
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: backend/requirements-dev.txt
+      - run: pip install -r requirements-dev.txt
+      - name: seed catalog from legacy export
+        run: |
+          python manage.py migrate --noinput
+          python manage.py seed_from_legacy
+          python manage.py load_requirements --all
+      - name: live agent integration suite (${{ matrix.provider }})
+        env:
+          LLM_PROVIDER: ${{ matrix.provider }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: pytest -m live_llm tests/test_live_agent.py
+
+  evals:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: backend/requirements-dev.txt
+      - run: pip install -r requirements-dev.txt
+      - name: seed catalog from legacy export
+        run: |
+          python manage.py migrate --noinput
+          python manage.py seed_from_legacy
+          python manage.py load_requirements --all
+      - name: eval scenarios (cross-provider comparison)
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          python manage.py run_evals \
+            --models "${{ github.event.inputs.models || 'gemini-3-flash-preview,claude-opus-4-8' }}" \
+            --out eval-results.json
+      - name: upload eval results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: eval-results-${{ github.run_id }}
+          path: backend/eval-results.json
+          if-no-files-found: ignore

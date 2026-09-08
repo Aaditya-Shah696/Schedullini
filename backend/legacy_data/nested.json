@@ -1,0 +1,729 @@
+[
+    {
+        "id": 1,
+        "req_id": 3,
+        "course_code": "CS 124",
+        "alts": []
+    },
+    {
+        "id": 2,
+        "req_id": 3,
+        "course_code": "CS 173",
+        "alts": []
+    },
+    {
+        "id": 3,
+        "req_id": 3,
+        "course_code": "CS 222",
+        "alts": []
+    },
+    {
+        "id": 4,
+        "req_id": 3,
+        "course_code": "CS 233",
+        "alts": []
+    },
+    {
+        "id": 5,
+        "req_id": 4,
+        "course_code": "MATH 231",
+        "alts": []
+    },
+    {
+        "id": 6,
+        "req_id": 4,
+        "course_code": "MATH 241",
+        "alts": []
+    },
+    {
+        "id": 7,
+        "req_id": 4,
+        "course_code": "MATH 257",
+        "alts": [
+            "MATH 415",
+            "MATH 416"
+        ]
+    },
+    {
+        "id": 8,
+        "req_id": 4,
+        "course_code": "PHYS 211",
+        "alts": []
+    },
+    {
+        "id": 9,
+        "req_id": 4,
+        "course_code": "PHYS 212",
+        "alts": []
+    },
+    {
+        "id": 10,
+        "req_id": 3,
+        "course_code": "CS 128",
+        "alts": []
+    },
+    {
+        "id": 11,
+        "req_id": 5,
+        "course_code": "ENG 100",
+        "alts": []
+    },
+    {
+        "id": 12,
+        "req_id": 5,
+        "course_code": "CS 210",
+        "alts": [
+            "CS 211"
+        ]
+    },
+    {
+        "id": 13,
+        "req_id": 3,
+        "course_code": "CS 225",
+        "alts": []
+    },
+    {
+        "id": 14,
+        "req_id": 3,
+        "course_code": "CS 357",
+        "alts": []
+    },
+    {
+        "id": 15,
+        "req_id": 3,
+        "course_code": "CS 361",
+        "alts": []
+    },
+    {
+        "id": 16,
+        "req_id": 3,
+        "course_code": "CS 374",
+        "alts": []
+    },
+    {
+        "id": 17,
+        "req_id": 6,
+        "course_code": "CS 409",
+        "alts": []
+    },
+    {
+        "id": 19,
+        "req_id": 3,
+        "course_code": "CS 341",
+        "alts": []
+    },
+    {
+        "id": 20,
+        "req_id": 6,
+        "course_code": "CS 407",
+        "alts": []
+    },
+    {
+        "id": 21,
+        "req_id": 6,
+        "course_code": "CS 410",
+        "alts": []
+    },
+    {
+        "id": 22,
+        "req_id": 6,
+        "course_code": "CS 411",
+        "alts": []
+    },
+    {
+        "id": 23,
+        "req_id": 6,
+        "course_code": "CS 412",
+        "alts": []
+    },
+    {
+        "id": 24,
+        "req_id": 6,
+        "course_code": "CS 413",
+        "alts": []
+    },
+    {
+        "id": 25,
+        "req_id": 6,
+        "course_code": "CS 414",
+        "alts": []
+    },
+    {
+        "id": 26,
+        "req_id": 3,
+        "course_code": "CS 421",
+        "alts": []
+    },
+    {
+        "id": 27,
+        "req_id": 6,
+        "course_code": "CS 416",
+        "alts": []
+    },
+    {
+        "id": 28,
+        "req_id": 6,
+        "course_code": "CS 417",
+        "alts": []
+    },
+    {
+        "id": 29,
+        "req_id": 6,
+        "course_code": "CS 419",
+        "alts": []
+    },
+    {
+        "id": 30,
+        "req_id": 6,
+        "course_code": "CS 422",
+        "alts": []
+    },
+    {
+        "id": 31,
+        "req_id": 6,
+        "course_code": "CS 423",
+        "alts": []
+    },
+    {
+        "id": 32,
+        "req_id": 6,
+        "course_code": "CS 424",
+        "alts": []
+    },
+    {
+        "id": 33,
+        "req_id": 6,
+        "course_code": "CS 425",
+        "alts": []
+    },
+    {
+        "id": 34,
+        "req_id": 6,
+        "course_code": "CS 426",
+        "alts": []
+    },
+    {
+        "id": 35,
+        "req_id": 6,
+        "course_code": "CS 427",
+        "alts": []
+    },
+    {
+        "id": 36,
+        "req_id": 6,
+        "course_code": "CS 428",
+        "alts": []
+    },
+    {
+        "id": 37,
+        "req_id": 6,
+        "course_code": "CS 431",
+        "alts": []
+    },
+    {
+        "id": 38,
+        "req_id": 6,
+        "course_code": "CS 433",
+        "alts": []
+    },
+    {
+        "id": 39,
+        "req_id": 6,
+        "course_code": "CS 435",
+        "alts": []
+    },
+    {
+        "id": 40,
+        "req_id": 6,
+        "course_code": "CS 436",
+        "alts": []
+    },
+    {
+        "id": 41,
+        "req_id": 6,
+        "course_code": "CS 437",
+        "alts": []
+    },
+    {
+        "id": 42,
+        "req_id": 6,
+        "course_code": "CS 438",
+        "alts": []
+    },
+    {
+        "id": 43,
+        "req_id": 6,
+        "course_code": "CS 439",
+        "alts": []
+    },
+    {
+        "id": 44,
+        "req_id": 6,
+        "course_code": "CS 440",
+        "alts": []
+    },
+    {
+        "id": 45,
+        "req_id": 6,
+        "course_code": "CS 441",
+        "alts": []
+    },
+    {
+        "id": 46,
+        "req_id": 6,
+        "course_code": "CS 442",
+        "alts": []
+    },
+    {
+        "id": 47,
+        "req_id": 6,
+        "course_code": "CS 444",
+        "alts": []
+    },
+    {
+        "id": 48,
+        "req_id": 6,
+        "course_code": "CS 445",
+        "alts": []
+    },
+    {
+        "id": 49,
+        "req_id": 6,
+        "course_code": "CS 446",
+        "alts": []
+    },
+    {
+        "id": 50,
+        "req_id": 6,
+        "course_code": "CS 447",
+        "alts": []
+    },
+    {
+        "id": 51,
+        "req_id": 6,
+        "course_code": "CS 448",
+        "alts": []
+    },
+    {
+        "id": 52,
+        "req_id": 6,
+        "course_code": "CS 450",
+        "alts": []
+    },
+    {
+        "id": 53,
+        "req_id": 6,
+        "course_code": "CS 460",
+        "alts": []
+    },
+    {
+        "id": 54,
+        "req_id": 6,
+        "course_code": "CS 461",
+        "alts": []
+    },
+    {
+        "id": 55,
+        "req_id": 6,
+        "course_code": "CS 463",
+        "alts": []
+    },
+    {
+        "id": 56,
+        "req_id": 6,
+        "course_code": "CS 464",
+        "alts": []
+    },
+    {
+        "id": 57,
+        "req_id": 6,
+        "course_code": "CS 465",
+        "alts": []
+    },
+    {
+        "id": 58,
+        "req_id": 6,
+        "course_code": "CS 466",
+        "alts": []
+    },
+    {
+        "id": 59,
+        "req_id": 6,
+        "course_code": "CS 467",
+        "alts": []
+    },
+    {
+        "id": 60,
+        "req_id": 6,
+        "course_code": "CS 468",
+        "alts": []
+    },
+    {
+        "id": 61,
+        "req_id": 6,
+        "course_code": "CS 469",
+        "alts": []
+    },
+    {
+        "id": 62,
+        "req_id": 6,
+        "course_code": "CS 470",
+        "alts": []
+    },
+    {
+        "id": 63,
+        "req_id": 6,
+        "course_code": "CS 473",
+        "alts": []
+    },
+    {
+        "id": 64,
+        "req_id": 6,
+        "course_code": "CS 474",
+        "alts": []
+    },
+    {
+        "id": 65,
+        "req_id": 6,
+        "course_code": "CS 475",
+        "alts": []
+    },
+    {
+        "id": 66,
+        "req_id": 6,
+        "course_code": "CS 476",
+        "alts": []
+    },
+    {
+        "id": 67,
+        "req_id": 6,
+        "course_code": "CS 477",
+        "alts": []
+    },
+    {
+        "id": 68,
+        "req_id": 6,
+        "course_code": "CS 481",
+        "alts": []
+    },
+    {
+        "id": 69,
+        "req_id": 6,
+        "course_code": "CS 482",
+        "alts": []
+    },
+    {
+        "id": 70,
+        "req_id": 6,
+        "course_code": "CS 483",
+        "alts": []
+    },
+    {
+        "id": 71,
+        "req_id": 6,
+        "course_code": "CS 484",
+        "alts": []
+    },
+    {
+        "id": 72,
+        "req_id": 6,
+        "course_code": "CS 492",
+        "alts": []
+    },
+    {
+        "id": 73,
+        "req_id": 6,
+        "course_code": "CS 494",
+        "alts": []
+    },
+    {
+        "id": 74,
+        "req_id": 6,
+        "course_code": "CS 497",
+        "alts": []
+    },
+    {
+        "id": 75,
+        "req_id": 6,
+        "course_code": "CS 510",
+        "alts": []
+    },
+    {
+        "id": 76,
+        "req_id": 6,
+        "course_code": "CS 511",
+        "alts": []
+    },
+    {
+        "id": 77,
+        "req_id": 6,
+        "course_code": "CS 512",
+        "alts": []
+    },
+    {
+        "id": 78,
+        "req_id": 6,
+        "course_code": "CS 514",
+        "alts": []
+    },
+    {
+        "id": 79,
+        "req_id": 6,
+        "course_code": "CS 519",
+        "alts": []
+    },
+    {
+        "id": 80,
+        "req_id": 6,
+        "course_code": "CS 521",
+        "alts": []
+    },
+    {
+        "id": 81,
+        "req_id": 6,
+        "course_code": "CS 522",
+        "alts": []
+    },
+    {
+        "id": 82,
+        "req_id": 6,
+        "course_code": "CS 523",
+        "alts": []
+    },
+    {
+        "id": 83,
+        "req_id": 6,
+        "course_code": "CS 524",
+        "alts": []
+    },
+    {
+        "id": 84,
+        "req_id": 6,
+        "course_code": "CS 525",
+        "alts": []
+    },
+    {
+        "id": 85,
+        "req_id": 6,
+        "course_code": "CS 526",
+        "alts": []
+    },
+    {
+        "id": 86,
+        "req_id": 6,
+        "course_code": "CS 527",
+        "alts": []
+    },
+    {
+        "id": 87,
+        "req_id": 6,
+        "course_code": "CS 533",
+        "alts": []
+    },
+    {
+        "id": 88,
+        "req_id": 6,
+        "course_code": "CS 534",
+        "alts": []
+    },
+    {
+        "id": 89,
+        "req_id": 6,
+        "course_code": "CS 536",
+        "alts": []
+    },
+    {
+        "id": 90,
+        "req_id": 6,
+        "course_code": "CS 537",
+        "alts": []
+    },
+    {
+        "id": 91,
+        "req_id": 6,
+        "course_code": "CS 538",
+        "alts": []
+    },
+    {
+        "id": 92,
+        "req_id": 6,
+        "course_code": "CS 540",
+        "alts": []
+    },
+    {
+        "id": 93,
+        "req_id": 6,
+        "course_code": "CS 541",
+        "alts": []
+    },
+    {
+        "id": 94,
+        "req_id": 6,
+        "course_code": "CS 542",
+        "alts": []
+    },
+    {
+        "id": 95,
+        "req_id": 6,
+        "course_code": "CS 543",
+        "alts": []
+    },
+    {
+        "id": 96,
+        "req_id": 6,
+        "course_code": "CS 544",
+        "alts": []
+    },
+    {
+        "id": 97,
+        "req_id": 6,
+        "course_code": "CS 545",
+        "alts": []
+    },
+    {
+        "id": 98,
+        "req_id": 6,
+        "course_code": "CS 546",
+        "alts": []
+    },
+    {
+        "id": 99,
+        "req_id": 6,
+        "course_code": "CS 554",
+        "alts": []
+    },
+    {
+        "id": 100,
+        "req_id": 6,
+        "course_code": "CS 555",
+        "alts": []
+    },
+    {
+        "id": 101,
+        "req_id": 6,
+        "course_code": "CS 556",
+        "alts": []
+    },
+    {
+        "id": 102,
+        "req_id": 6,
+        "course_code": "CS 558",
+        "alts": []
+    },
+    {
+        "id": 103,
+        "req_id": 6,
+        "course_code": "CS 562",
+        "alts": []
+    },
+    {
+        "id": 104,
+        "req_id": 6,
+        "course_code": "CS 563",
+        "alts": []
+    },
+    {
+        "id": 105,
+        "req_id": 6,
+        "course_code": "CS 565",
+        "alts": []
+    },
+    {
+        "id": 106,
+        "req_id": 6,
+        "course_code": "CS 567",
+        "alts": []
+    },
+    {
+        "id": 107,
+        "req_id": 6,
+        "course_code": "CS 571",
+        "alts": []
+    },
+    {
+        "id": 108,
+        "req_id": 6,
+        "course_code": "CS 572",
+        "alts": []
+    },
+    {
+        "id": 109,
+        "req_id": 6,
+        "course_code": "CS 574",
+        "alts": []
+    },
+    {
+        "id": 110,
+        "req_id": 6,
+        "course_code": "CS 575",
+        "alts": []
+    },
+    {
+        "id": 111,
+        "req_id": 6,
+        "course_code": "CS 576",
+        "alts": []
+    },
+    {
+        "id": 112,
+        "req_id": 6,
+        "course_code": "CS 579",
+        "alts": []
+    },
+    {
+        "id": 113,
+        "req_id": 6,
+        "course_code": "CS 580",
+        "alts": []
+    },
+    {
+        "id": 114,
+        "req_id": 6,
+        "course_code": "CS 581",
+        "alts": []
+    },
+    {
+        "id": 115,
+        "req_id": 6,
+        "course_code": "CS 582",
+        "alts": []
+    },
+    {
+        "id": 116,
+        "req_id": 6,
+        "course_code": "CS 583",
+        "alts": []
+    },
+    {
+        "id": 117,
+        "req_id": 6,
+        "course_code": "CS 584",
+        "alts": []
+    },
+    {
+        "id": 118,
+        "req_id": 6,
+        "course_code": "CS 586",
+        "alts": []
+    },
+    {
+        "id": 119,
+        "req_id": 6,
+        "course_code": "CS 588",
+        "alts": []
+    },
+    {
+        "id": 120,
+        "req_id": 6,
+        "course_code": "CS 493",
+        "alts": []
+    },
+    {
+        "id": 18,
+        "req_id": 4,
+        "course_code": "MATH 221",
+        "alts": [
+            "MATH 220"
+        ]
+    }
+]

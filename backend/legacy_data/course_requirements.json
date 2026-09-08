@@ -1,0 +1,1567 @@
+[
+    {
+        "id": 1,
+        "req_id": 3,
+        "course_code": "CS 124",
+        "alts": [],
+        "Requirement": {
+            "id": 3,
+            "id_name": "cs_tech_core",
+            "display_name": "Computer Science Technical Core",
+            "total_course_req": 11,
+            "total_credit_req": 35
+        }
+    },
+    {
+        "id": 2,
+        "req_id": 3,
+        "course_code": "CS 173",
+        "alts": [],
+        "Requirement": {
+            "id": 3,
+            "id_name": "cs_tech_core",
+            "display_name": "Computer Science Technical Core",
+            "total_course_req": 11,
+            "total_credit_req": 35
+        }
+    },
+    {
+        "id": 3,
+        "req_id": 3,
+        "course_code": "CS 222",
+        "alts": [],
+        "Requirement": {
+            "id": 3,
+            "id_name": "cs_tech_core",
+            "display_name": "Computer Science Technical Core",
+            "total_course_req": 11,
+            "total_credit_req": 35
+        }
+    },
+    {
+        "id": 4,
+        "req_id": 3,
+        "course_code": "CS 233",
+        "alts": [],
+        "Requirement": {
+            "id": 3,
+            "id_name": "cs_tech_core",
+            "display_name": "Computer Science Technical Core",
+            "total_course_req": 11,
+            "total_credit_req": 35
+        }
+    },
+    {
+        "id": 5,
+        "req_id": 4,
+        "course_code": "MATH 231",
+        "alts": [],
+        "Requirement": {
+            "id": 4,
+            "id_name": "cs_foundational_math_science",
+            "display_name": "Computer Science Foundational Mathematics and Science",
+            "total_course_req": 6,
+            "total_credit_req": 25
+        }
+    },
+    {
+        "id": 6,
+        "req_id": 4,
+        "course_code": "MATH 241",
+        "alts": [],
+        "Requirement": {
+            "id": 4,
+            "id_name": "cs_foundational_math_science",
+            "display_name": "Computer Science Foundational Mathematics and Science",
+            "total_course_req": 6,
+            "total_credit_req": 25
+        }
+    },
+    {
+        "id": 7,
+        "req_id": 4,
+        "course_code": "MATH 257",
+        "alts": [
+            "MATH 415",
+            "MATH 416"
+        ],
+        "Requirement": {
+            "id": 4,
+            "id_name": "cs_foundational_math_science",
+            "display_name": "Computer Science Foundational Mathematics and Science",
+            "total_course_req": 6,
+            "total_credit_req": 25
+        }
+    },
+    {
+        "id": 8,
+        "req_id": 4,
+        "course_code": "PHYS 211",
+        "alts": [],
+        "Requirement": {
+            "id": 4,
+            "id_name": "cs_foundational_math_science",
+            "display_name": "Computer Science Foundational Mathematics and Science",
+            "total_course_req": 6,
+            "total_credit_req": 25
+        }
+    },
+    {
+        "id": 9,
+        "req_id": 4,
+        "course_code": "PHYS 212",
+        "alts": [],
+        "Requirement": {
+            "id": 4,
+            "id_name": "cs_foundational_math_science",
+            "display_name": "Computer Science Foundational Mathematics and Science",
+            "total_course_req": 6,
+            "total_credit_req": 25
+        }
+    },
+    {
+        "id": 10,
+        "req_id": 3,
+        "course_code": "CS 128",
+        "alts": [],
+        "Requirement": {
+            "id": 3,
+            "id_name": "cs_tech_core",
+            "display_name": "Computer Science Technical Core",
+            "total_course_req": 11,
+            "total_credit_req": 35
+        }
+    },
+    {
+        "id": 11,
+        "req_id": 5,
+        "course_code": "ENG 100",
+        "alts": [],
+        "Requirement": {
+            "id": 5,
+            "id_name": "cs_orientation_professional_development",
+            "display_name": "Computer Science Orientation and Professional Development",
+            "total_course_req": 2,
+            "total_credit_req": 3
+        }
+    },
+    {
+        "id": 12,
+        "req_id": 5,
+        "course_code": "CS 210",
+        "alts": [
+            "CS 211"
+        ],
+        "Requirement": {
+            "id": 5,
+            "id_name": "cs_orientation_professional_development",
+            "display_name": "Computer Science Orientation and Professional Development",
+            "total_course_req": 2,
+            "total_credit_req": 3
+        }
+    },
+    {
+        "id": 13,
+        "req_id": 3,
+        "course_code": "CS 225",
+        "alts": [],
+        "Requirement": {
+            "id": 3,
+            "id_name": "cs_tech_core",
+            "display_name": "Computer Science Technical Core",
+            "total_course_req": 11,
+            "total_credit_req": 35
+        }
+    },
+    {
+        "id": 14,
+        "req_id": 3,
+        "course_code": "CS 357",
+        "alts": [],
+        "Requirement": {
+            "id": 3,
+            "id_name": "cs_tech_core",
+            "display_name": "Computer Science Technical Core",
+            "total_course_req": 11,
+            "total_credit_req": 35
+        }
+    },
+    {
+        "id": 15,
+        "req_id": 3,
+        "course_code": "CS 361",
+        "alts": [],
+        "Requirement": {
+            "id": 3,
+            "id_name": "cs_tech_core",
+            "display_name": "Computer Science Technical Core",
+            "total_course_req": 11,
+            "total_credit_req": 35
+        }
+    },
+    {
+        "id": 16,
+        "req_id": 3,
+        "course_code": "CS 374",
+        "alts": [],
+        "Requirement": {
+            "id": 3,
+            "id_name": "cs_tech_core",
+            "display_name": "Computer Science Technical Core",
+            "total_course_req": 11,
+            "total_credit_req": 35
+        }
+    },
+    {
+        "id": 17,
+        "req_id": 6,
+        "course_code": "CS 409",
+        "alts": [],
+        "Requirement": {
+            "id": 6,
+            "id_name": "cs_tech_electives",
+            "display_name": "Computer Science Technical Electives",
+            "total_course_req": 6,
+            "total_credit_req": 18
+        }
+    },
+    {
+        "id": 18,
+        "req_id": 4,
+        "course_code": "MATH 221",
+        "alts": [],
+        "Requirement": {
+            "id": 4,
+            "id_name": "cs_foundational_math_science",
+            "display_name": "Computer Science Foundational Mathematics and Science",
+            "total_course_req": 6,
+            "total_credit_req": 25
+        }
+    },
+    {
+        "id": 19,
+        "req_id": 3,
+        "course_code": "CS 341",
+        "alts": [],
+        "Requirement": {
+            "id": 3,
+            "id_name": "cs_tech_core",
+            "display_name": "Computer Science Technical Core",
+            "total_course_req": 11,
+            "total_credit_req": 35
+        }
+    },
+    {
+        "id": 20,
+        "req_id": 6,
+        "course_code": "CS 407",
+        "alts": [],
+        "Requirement": {
+            "id": 6,
+            "id_name": "cs_tech_electives",
+            "display_name": "Computer Science Technical Electives",
+            "total_course_req": 6,
+            "total_credit_req": 18
+        }
+    },
+    {
+        "id": 21,
+        "req_id": 6,
+        "course_code": "CS 410",
+        "alts": [],
+        "Requirement": {
+            "id": 6,
+            "id_name": "cs_tech_electives",
+            "display_name": "Computer Science Technical Electives",
+            "total_course_req": 6,
+            "total_credit_req": 18
+        }
+    },
+    {
+        "id": 22,
+        "req_id": 6,
+        "course_code": "CS 411",
+        "alts": [],
+        "Requirement": {
+            "id": 6,
+            "id_name": "cs_tech_electives",
+            "display_name": "Computer Science Technical Electives",
+            "total_course_req": 6,
+            "total_credit_req": 18
+        }
+    },
+    {
+        "id": 23,
+        "req_id": 6,
+        "course_code": "CS 412",
+        "alts": [],
+        "Requirement": {
+            "id": 6,
+            "id_name": "cs_tech_electives",
+            "display_name": "Computer Science Technical Electives",
+            "total_course_req": 6,
+            "total_credit_req": 18
+        }
+    },
+    {
+        "id": 24,
+        "req_id": 6,
+        "course_code": "CS 413",
+        "alts": [],
+        "Requirement": {
+            "id": 6,
+            "id_name": "cs_tech_electives",
+            "display_name": "Computer Science Technical Electives",
+            "total_course_req": 6,
+            "total_credit_req": 18
+        }
+    },
+    {
+        "id": 25,
+        "req_id": 6,
+        "course_code": "CS 414",
+        "alts": [],
+        "Requirement": {
+            "id": 6,
+            "id_name": "cs_tech_electives",
+            "display_name": "Computer Science Technical Electives",
+            "total_course_req": 6,
+            "total_credit_req": 18
+        }
+    },
+    {
+        "id": 26,
+        "req_id": 3,
+        "course_code": "CS 421",
+        "alts": [],
+        "Requirement": {
+            "id": 3,
+            "id_name": "cs_tech_core",
+            "display_name": "Computer Science Technical Core",
+            "total_course_req": 11,
+            "total_credit_req": 35
+        }
+    },
+    {
+        "id": 27,
+        "req_id": 6,
+        "course_code": "CS 416",
+        "alts": [],
+        "Requirement": {
+            "id": 6,
+            "id_name": "cs_tech_electives",
+            "display_name": "Computer Science Technical Electives",
+            "total_course_req": 6,
+            "total_credit_req": 18
+        }
+    },
+    {
+        "id": 28,
+        "req_id": 6,
+        "course_code": "CS 417",
+        "alts": [],
+        "Requirement": {
+            "id": 6,
+            "id_name": "cs_tech_electives",
+            "display_name": "Computer Science Technical Electives",
+            "total_course_req": 6,
+            "total_credit_req": 18
+        }
+    },
+    {
+        "id": 29,
+        "req_id": 6,
+        "course_code": "CS 419",
+        "alts": [],
+        "Requirement": {
+            "id": 6,
+            "id_name": "cs_tech_electives",
+            "display_name": "Computer Science Technical Electives",
+            "total_course_req": 6,
+            "total_credit_req": 18
+        }
+    },
+    {
+        "id": 30,
+        "req_id": 6,
+        "course_code": "CS 422",
+        "alts": [],
+        "Requirement": {
+            "id": 6,
+            "id_name": "cs_tech_electives",
+            "display_name": "Computer Science Technical Electives",
+            "total_course_req": 6,
+            "total_credit_req": 18
+        }
+    },
+    {
+        "id": 31,
+        "req_id": 6,
+        "course_code": "CS 423",
+        "alts": [],
+        "Requirement": {
+            "id": 6,
+            "id_name": "cs_tech_electives",
+            "display_name": "Computer Science Technical Electives",
+            "total_course_req": 6,
+            "total_credit_req": 18
+        }
+    },
+    {
+        "id": 32,
+        "req_id": 6,
+        "course_code": "CS 424",
+        "alts": [],
+        "Requirement": {
+            "id": 6,
+            "id_name": "cs_tech_electives",
+            "display_name": "Computer Science Technical Electives",
+            "total_course_req": 6,
+            "total_credit_req": 18
+        }
+    },
+    {
+        "id": 33,
+        "req_id": 6,
+        "course_code": "CS 425",
+        "alts": [],
+        "Requirement": {
+            "id": 6,
+            "id_name": "cs_tech_electives",
+            "display_name": "Computer Science Technical Electives",
+            "total_course_req": 6,
+            "total_credit_req": 18
+        }
+    },
+    {
+        "id": 34,
+        "req_id": 6,
+        "course_code": "CS 426",
+        "alts": [],
+        "Requirement": {
+            "id": 6,
+            "id_name": "cs_tech_electives",
+            "display_name": "Computer Science Technical Electives",
+            "total_course_req": 6,
+            "total_credit_req": 18
+        }
+    },
+    {
+        "id": 35,
+        "req_id": 6,
+        "course_code": "CS 427",
+        "alts": [],
+        "Requirement": {
+            "id": 6,
+            "id_name": "cs_tech_electives",
+            "display_name": "Computer Science Technical Electives",
+            "total_course_req": 6,
+            "total_credit_req": 18
+        }
+    },
+    {
+        "id": 36,
+        "req_id": 6,
+        "course_code": "CS 428",
+        "alts": [],
+        "Requirement": {
+            "id": 6,
+            "id_name": "cs_tech_electives",
+            "display_name": "Computer Science Technical Electives",
+            "total_course_req": 6,
+            "total_credit_req": 18
+        }
+    },
+    {
+        "id": 37,
+        "req_id": 6,
+        "course_code": "CS 431",
+        "alts": [],
+        "Requirement": {
+            "id": 6,
+            "id_name": "cs_tech_electives",
+            "display_name": "Computer Science Technical Electives",
+            "total_course_req": 6,
+            "total_credit_req": 18
+        }
+    },
+    {
+        "id": 38,
+        "req_id": 6,
+        "course_code": "CS 433",
+        "alts": [],
+        "Requirement": {
+            "id": 6,
+            "id_name": "cs_tech_electives",
+            "display_name": "Computer Science Technical Electives",
+            "total_course_req": 6,
+            "total_credit_req": 18
+        }
+    },
+    {
+        "id": 39,
+        "req_id": 6,
+        "course_code": "CS 435",
+        "alts": [],
+        "Requirement": {
+            "id": 6,
+            "id_name": "cs_tech_electives",
+            "display_name": "Computer Science Technical Electives",
+            "total_course_req": 6,
+            "total_credit_req": 18
+        }
+    },
+    {
+        "id": 40,
+        "req_id": 6,
+        "course_code": "CS 436",
+        "alts": [],
+        "Requirement": {
+            "id": 6,
+            "id_name": "cs_tech_electives",
+            "display_name": "Computer Science Technical Electives",
+            "total_course_req": 6,
+            "total_credit_req": 18
+        }
+    },
+    {
+        "id": 41,
+        "req_id": 6,
+        "course_code": "CS 437",
+        "alts": [],
+        "Requirement": {
+            "id": 6,
+            "id_name": "cs_tech_electives",
+            "display_name": "Computer Science Technical Electives",
+            "total_course_req": 6,
+            "total_credit_req": 18
+        }
+    },
+    {
+        "id": 42,
+        "req_id": 6,
+        "course_code": "CS 438",
+        "alts": [],
+        "Requirement": {
+            "id": 6,
+            "id_name": "cs_tech_electives",
+            "display_name": "Computer Science Technical Electives",
+            "total_course_req": 6,
+            "total_credit_req": 18
+        }
+    },
+    {
+        "id": 43,
+        "req_id": 6,
+        "course_code": "CS 439",
+        "alts": [],
+        "Requirement": {
+            "id": 6,
+            "id_name": "cs_tech_electives",
+            "display_name": "Computer Science Technical Electives",
+            "total_course_req": 6,
+            "total_credit_req": 18
+        }
+    },
+    {
+        "id": 44,
+        "req_id": 6,
+        "course_code": "CS 440",
+        "alts": [],
+        "Requirement": {
+            "id": 6,
+            "id_name": "cs_tech_electives",
+            "display_name": "Computer Science Technical Electives",
+            "total_course_req": 6,
+            "total_credit_req": 18
+        }
+    },
+    {
+        "id": 45,
+        "req_id": 6,
+        "course_code": "CS 441",
+        "alts": [],
+        "Requirement": {
+            "id": 6,
+            "id_name": "cs_tech_electives",
+            "display_name": "Computer Science Technical Electives",
+            "total_course_req": 6,
+            "total_credit_req": 18
+        }
+    },
+    {
+        "id": 46,
+        "req_id": 6,
+        "course_code": "CS 442",
+        "alts": [],
+        "Requirement": {
+            "id": 6,
+            "id_name": "cs_tech_electives",
+            "display_name": "Computer Science Technical Electives",
+            "total_course_req": 6,
+            "total_credit_req": 18
+        }
+    },
+    {
+        "id": 47,
+        "req_id": 6,
+        "course_code": "CS 444",
+        "alts": [],
+        "Requirement": {
+            "id": 6,
+            "id_name": "cs_tech_electives",
+            "display_name": "Computer Science Technical Electives",
+            "total_course_req": 6,
+            "total_credit_req": 18
+        }
+    },
+    {
+        "id": 48,
+        "req_id": 6,
+        "course_code": "CS 445",
+        "alts": [],
+        "Requirement": {
+            "id": 6,
+            "id_name": "cs_tech_electives",
+            "display_name": "Computer Science Technical Electives",
+            "total_course_req": 6,
+            "total_credit_req": 18
+        }
+    },
+    {
+        "id": 49,
+        "req_id": 6,
+        "course_code": "CS 446",
+        "alts": [],
+        "Requirement": {
+            "id": 6,
+            "id_name": "cs_tech_electives",
+            "display_name": "Computer Science Technical Electives",
+            "total_course_req": 6,
+            "total_credit_req": 18
+        }
+    },
+    {
+        "id": 50,
+        "req_id": 6,
+        "course_code": "CS 447",
+        "alts": [],
+        "Requirement": {
+            "id": 6,
+            "id_name": "cs_tech_electives",
+            "display_name": "Computer Science Technical Electives",
+            "total_course_req": 6,
+            "total_credit_req": 18
+        }
+    },
+    {
+        "id": 51,
+        "req_id": 6,
+        "course_code": "CS 448",
+        "alts": [],
+        "Requirement": {
+            "id": 6,
+            "id_name": "cs_tech_electives",
+            "display_name": "Computer Science Technical Electives",
+            "total_course_req": 6,
+            "total_credit_req": 18
+        }
+    },
+    {
+        "id": 52,
+        "req_id": 6,
+        "course_code": "CS 450",
+        "alts": [],
+        "Requirement": {
+            "id": 6,
+            "id_name": "cs_tech_electives",
+            "display_name": "Computer Science Technical Electives",
+            "total_course_req": 6,
+            "total_credit_req": 18
+        }
+    },
+    {
+        "id": 53,
+        "req_id": 6,
+        "course_code": "CS 460",
+        "alts": [],
+        "Requirement": {
+            "id": 6,
+            "id_name": "cs_tech_electives",
+            "display_name": "Computer Science Technical Electives",
+            "total_course_req": 6,
+            "total_credit_req": 18
+        }
+    },
+    {
+        "id": 54,
+        "req_id": 6,
+        "course_code": "CS 461",
+        "alts": [],
+        "Requirement": {
+            "id": 6,
+            "id_name": "cs_tech_electives",
+            "display_name": "Computer Science Technical Electives",
+            "total_course_req": 6,
+            "total_credit_req": 18
+        }
+    },
+    {
+        "id": 55,
+        "req_id": 6,
+        "course_code": "CS 463",
+        "alts": [],
+        "Requirement": {
+            "id": 6,
+            "id_name": "cs_tech_electives",
+            "display_name": "Computer Science Technical Electives",
+            "total_course_req": 6,
+            "total_credit_req": 18
+        }
+    },
+    {
+        "id": 56,
+        "req_id": 6,
+        "course_code": "CS 464",
+        "alts": [],
+        "Requirement": {
+            "id": 6,
+            "id_name": "cs_tech_electives",
+            "display_name": "Computer Science Technical Electives",
+            "total_course_req": 6,
+            "total_credit_req": 18
+        }
+    },
+    {
+        "id": 57,
+        "req_id": 6,
+        "course_code": "CS 465",
+        "alts": [],
+        "Requirement": {
+            "id": 6,
+            "id_name": "cs_tech_electives",
+            "display_name": "Computer Science Technical Electives",
+            "total_course_req": 6,
+            "total_credit_req": 18
+        }
+    },
+    {
+        "id": 58,
+        "req_id": 6,
+        "course_code": "CS 466",
+        "alts": [],
+        "Requirement": {
+            "id": 6,
+            "id_name": "cs_tech_electives",
+            "display_name": "Computer Science Technical Electives",
+            "total_course_req": 6,
+            "total_credit_req": 18
+        }
+    },
+    {
+        "id": 59,
+        "req_id": 6,
+        "course_code": "CS 467",
+        "alts": [],
+        "Requirement": {
+            "id": 6,
+            "id_name": "cs_tech_electives",
+            "display_name": "Computer Science Technical Electives",
+            "total_course_req": 6,
+            "total_credit_req": 18
+        }
+    },
+    {
+        "id": 60,
+        "req_id": 6,
+        "course_code": "CS 468",
+        "alts": [],
+        "Requirement": {
+            "id": 6,
+            "id_name": "cs_tech_electives",
+            "display_name": "Computer Science Technical Electives",
+            "total_course_req": 6,
+            "total_credit_req": 18
+        }
+    },
+    {
+        "id": 61,
+        "req_id": 6,
+        "course_code": "CS 469",
+        "alts": [],
+        "Requirement": {
+            "id": 6,
+            "id_name": "cs_tech_electives",
+            "display_name": "Computer Science Technical Electives",
+            "total_course_req": 6,
+            "total_credit_req": 18
+        }
+    },
+    {
+        "id": 62,
+        "req_id": 6,
+        "course_code": "CS 470",
+        "alts": [],
+        "Requirement": {
+            "id": 6,
+            "id_name": "cs_tech_electives",
+            "display_name": "Computer Science Technical Electives",
+            "total_course_req": 6,
+            "total_credit_req": 18
+        }
+    },
+    {
+        "id": 63,
+        "req_id": 6,
+        "course_code": "CS 473",
+        "alts": [],
+        "Requirement": {
+            "id": 6,
+            "id_name": "cs_tech_electives",
+            "display_name": "Computer Science Technical Electives",
+            "total_course_req": 6,
+            "total_credit_req": 18
+        }
+    },
+    {
+        "id": 64,
+        "req_id": 6,
+        "course_code": "CS 474",
+        "alts": [],
+        "Requirement": {
+            "id": 6,
+            "id_name": "cs_tech_electives",
+            "display_name": "Computer Science Technical Electives",
+            "total_course_req": 6,
+            "total_credit_req": 18
+        }
+    },
+    {
+        "id": 65,
+        "req_id": 6,
+        "course_code": "CS 475",
+        "alts": [],
+        "Requirement": {
+            "id": 6,
+            "id_name": "cs_tech_electives",
+            "display_name": "Computer Science Technical Electives",
+            "total_course_req": 6,
+            "total_credit_req": 18
+        }
+    },
+    {
+        "id": 66,
+        "req_id": 6,
+        "course_code": "CS 476",
+        "alts": [],
+        "Requirement": {
+            "id": 6,
+            "id_name": "cs_tech_electives",
+            "display_name": "Computer Science Technical Electives",
+            "total_course_req": 6,
+            "total_credit_req": 18
+        }
+    },
+    {
+        "id": 67,
+        "req_id": 6,
+        "course_code": "CS 477",
+        "alts": [],
+        "Requirement": {
+            "id": 6,
+            "id_name": "cs_tech_electives",
+            "display_name": "Computer Science Technical Electives",
+            "total_course_req": 6,
+            "total_credit_req": 18
+        }
+    },
+    {
+        "id": 68,
+        "req_id": 6,
+        "course_code": "CS 481",
+        "alts": [],
+        "Requirement": {
+            "id": 6,
+            "id_name": "cs_tech_electives",
+            "display_name": "Computer Science Technical Electives",
+            "total_course_req": 6,
+            "total_credit_req": 18
+        }
+    },
+    {
+        "id": 69,
+        "req_id": 6,
+        "course_code": "CS 482",
+        "alts": [],
+        "Requirement": {
+            "id": 6,
+            "id_name": "cs_tech_electives",
+            "display_name": "Computer Science Technical Electives",
+            "total_course_req": 6,
+            "total_credit_req": 18
+        }
+    },
+    {
+        "id": 70,
+        "req_id": 6,
+        "course_code": "CS 483",
+        "alts": [],
+        "Requirement": {
+            "id": 6,
+            "id_name": "cs_tech_electives",
+            "display_name": "Computer Science Technical Electives",
+            "total_course_req": 6,
+            "total_credit_req": 18
+        }
+    },
+    {
+        "id": 71,
+        "req_id": 6,
+        "course_code": "CS 484",
+        "alts": [],
+        "Requirement": {
+            "id": 6,
+            "id_name": "cs_tech_electives",
+            "display_name": "Computer Science Technical Electives",
+            "total_course_req": 6,
+            "total_credit_req": 18
+        }
+    },
+    {
+        "id": 72,
+        "req_id": 6,
+        "course_code": "CS 492",
+        "alts": [],
+        "Requirement": {
+            "id": 6,
+            "id_name": "cs_tech_electives",
+            "display_name": "Computer Science Technical Electives",
+            "total_course_req": 6,
+            "total_credit_req": 18
+        }
+    },
+    {
+        "id": 73,
+        "req_id": 6,
+        "course_code": "CS 494",
+        "alts": [],
+        "Requirement": {
+            "id": 6,
+            "id_name": "cs_tech_electives",
+            "display_name": "Computer Science Technical Electives",
+            "total_course_req": 6,
+            "total_credit_req": 18
+        }
+    },
+    {
+        "id": 74,
+        "req_id": 6,
+        "course_code": "CS 497",
+        "alts": [],
+        "Requirement": {
+            "id": 6,
+            "id_name": "cs_tech_electives",
+            "display_name": "Computer Science Technical Electives",
+            "total_course_req": 6,
+            "total_credit_req": 18
+        }
+    },
+    {
+        "id": 75,
+        "req_id": 6,
+        "course_code": "CS 510",
+        "alts": [],
+        "Requirement": {
+            "id": 6,
+            "id_name": "cs_tech_electives",
+            "display_name": "Computer Science Technical Electives",
+            "total_course_req": 6,
+            "total_credit_req": 18
+        }
+    },
+    {
+        "id": 76,
+        "req_id": 6,
+        "course_code": "CS 511",
+        "alts": [],
+        "Requirement": {
+            "id": 6,
+            "id_name": "cs_tech_electives",
+            "display_name": "Computer Science Technical Electives",
+            "total_course_req": 6,
+            "total_credit_req": 18
+        }
+    },
+    {
+        "id": 77,
+        "req_id": 6,
+        "course_code": "CS 512",
+        "alts": [],
+        "Requirement": {
+            "id": 6,
+            "id_name": "cs_tech_electives",
+            "display_name": "Computer Science Technical Electives",
+            "total_course_req": 6,
+            "total_credit_req": 18
+        }
+    },
+    {
+        "id": 78,
+        "req_id": 6,
+        "course_code": "CS 514",
+        "alts": [],
+        "Requirement": {
+            "id": 6,
+            "id_name": "cs_tech_electives",
+            "display_name": "Computer Science Technical Electives",
+            "total_course_req": 6,
+            "total_credit_req": 18
+        }
+    },
+    {
+        "id": 79,
+        "req_id": 6,
+        "course_code": "CS 519",
+        "alts": [],
+        "Requirement": {
+            "id": 6,
+            "id_name": "cs_tech_electives",
+            "display_name": "Computer Science Technical Electives",
+            "total_course_req": 6,
+            "total_credit_req": 18
+        }
+    },
+    {
+        "id": 80,
+        "req_id": 6,
+        "course_code": "CS 521",
+        "alts": [],
+        "Requirement": {
+            "id": 6,
+            "id_name": "cs_tech_electives",
+            "display_name": "Computer Science Technical Electives",
+            "total_course_req": 6,
+            "total_credit_req": 18
+        }
+    },
+    {
+        "id": 81,
+        "req_id": 6,
+        "course_code": "CS 522",
+        "alts": [],
+        "Requirement": {
+            "id": 6,
+            "id_name": "cs_tech_electives",
+            "display_name": "Computer Science Technical Electives",
+            "total_course_req": 6,
+            "total_credit_req": 18
+        }
+    },
+    {
+        "id": 82,
+        "req_id": 6,
+        "course_code": "CS 523",
+        "alts": [],
+        "Requirement": {
+            "id": 6,
+            "id_name": "cs_tech_electives",
+            "display_name": "Computer Science Technical Electives",
+            "total_course_req": 6,
+            "total_credit_req": 18
+        }
+    },
+    {
+        "id": 83,
+        "req_id": 6,
+        "course_code": "CS 524",
+        "alts": [],
+        "Requirement": {
+            "id": 6,
+            "id_name": "cs_tech_electives",
+            "display_name": "Computer Science Technical Electives",
+            "total_course_req": 6,
+            "total_credit_req": 18
+        }
+    },
+    {
+        "id": 84,
+        "req_id": 6,
+        "course_code": "CS 525",
+        "alts": [],
+        "Requirement": {
+            "id": 6,
+            "id_name": "cs_tech_electives",
+            "display_name": "Computer Science Technical Electives",
+            "total_course_req": 6,
+            "total_credit_req": 18
+        }
+    },
+    {
+        "id": 85,
+        "req_id": 6,
+        "course_code": "CS 526",
+        "alts": [],
+        "Requirement": {
+            "id": 6,
+            "id_name": "cs_tech_electives",
+            "display_name": "Computer Science Technical Electives",
+            "total_course_req": 6,
+            "total_credit_req": 18
+        }
+    },
+    {
+        "id": 86,
+        "req_id": 6,
+        "course_code": "CS 527",
+        "alts": [],
+        "Requirement": {
+            "id": 6,
+            "id_name": "cs_tech_electives",
+            "display_name": "Computer Science Technical Electives",
+            "total_course_req": 6,
+            "total_credit_req": 18
+        }
+    },
+    {
+        "id": 87,
+        "req_id": 6,
+        "course_code": "CS 533",
+        "alts": [],
+        "Requirement": {
+            "id": 6,
+            "id_name": "cs_tech_electives",
+            "display_name": "Computer Science Technical Electives",
+            "total_course_req": 6,
+            "total_credit_req": 18
+        }
+    },
+    {
+        "id": 88,
+        "req_id": 6,
+        "course_code": "CS 534",
+        "alts": [],
+        "Requirement": {
+            "id": 6,
+            "id_name": "cs_tech_electives",
+            "display_name": "Computer Science Technical Electives",
+            "total_course_req": 6,
+            "total_credit_req": 18
+        }
+    },
+    {
+        "id": 89,
+        "req_id": 6,
+        "course_code": "CS 536",
+        "alts": [],
+        "Requirement": {
+            "id": 6,
+            "id_name": "cs_tech_electives",
+            "display_name": "Computer Science Technical Electives",
+            "total_course_req": 6,
+            "total_credit_req": 18
+        }
+    },
+    {
+        "id": 90,
+        "req_id": 6,
+        "course_code": "CS 537",
+        "alts": [],
+        "Requirement": {
+            "id": 6,
+            "id_name": "cs_tech_electives",
+            "display_name": "Computer Science Technical Electives",
+            "total_course_req": 6,
+            "total_credit_req": 18
+        }
+    },
+    {
+        "id": 91,
+        "req_id": 6,
+        "course_code": "CS 538",
+        "alts": [],
+        "Requirement": {
+            "id": 6,
+            "id_name": "cs_tech_electives",
+            "display_name": "Computer Science Technical Electives",
+            "total_course_req": 6,
+            "total_credit_req": 18
+        }
+    },
+    {
+        "id": 92,
+        "req_id": 6,
+        "course_code": "CS 540",
+        "alts": [],
+        "Requirement": {
+            "id": 6,
+            "id_name": "cs_tech_electives",
+            "display_name": "Computer Science Technical Electives",
+            "total_course_req": 6,
+            "total_credit_req": 18
+        }
+    },
+    {
+        "id": 93,
+        "req_id": 6,
+        "course_code": "CS 541",
+        "alts": [],
+        "Requirement": {
+            "id": 6,
+            "id_name": "cs_tech_electives",
+            "display_name": "Computer Science Technical Electives",
+            "total_course_req": 6,
+            "total_credit_req": 18
+        }
+    },
+    {
+        "id": 94,
+        "req_id": 6,
+        "course_code": "CS 542",
+        "alts": [],
+        "Requirement": {
+            "id": 6,
+            "id_name": "cs_tech_electives",
+            "display_name": "Computer Science Technical Electives",
+            "total_course_req": 6,
+            "total_credit_req": 18
+        }
+    },
+    {
+        "id": 95,
+        "req_id": 6,
+        "course_code": "CS 543",
+        "alts": [],
+        "Requirement": {
+            "id": 6,
+            "id_name": "cs_tech_electives",
+            "display_name": "Computer Science Technical Electives",
+            "total_course_req": 6,
+            "total_credit_req": 18
+        }
+    },
+    {
+        "id": 96,
+        "req_id": 6,
+        "course_code": "CS 544",
+        "alts": [],
+        "Requirement": {
+            "id": 6,
+            "id_name": "cs_tech_electives",
+            "display_name": "Computer Science Technical Electives",
+            "total_course_req": 6,
+            "total_credit_req": 18
+        }
+    },
+    {
+        "id": 97,
+        "req_id": 6,
+        "course_code": "CS 545",
+        "alts": [],
+        "Requirement": {
+            "id": 6,
+            "id_name": "cs_tech_electives",
+            "display_name": "Computer Science Technical Electives",
+            "total_course_req": 6,
+            "total_credit_req": 18
+        }
+    },
+    {
+        "id": 98,
+        "req_id": 6,
+        "course_code": "CS 546",
+        "alts": [],
+        "Requirement": {
+            "id": 6,
+            "id_name": "cs_tech_electives",
+            "display_name": "Computer Science Technical Electives",
+            "total_course_req": 6,
+            "total_credit_req": 18
+        }
+    },
+    {
+        "id": 99,
+        "req_id": 6,
+        "course_code": "CS 554",
+        "alts": [],
+        "Requirement": {
+            "id": 6,
+            "id_name": "cs_tech_electives",
+            "display_name": "Computer Science Technical Electives",
+            "total_course_req": 6,
+            "total_credit_req": 18
+        }
+    },
+    {
+        "id": 100,
+        "req_id": 6,
+        "course_code": "CS 555",
+        "alts": [],
+        "Requirement": {
+            "id": 6,
+            "id_name": "cs_tech_electives",
+            "display_name": "Computer Science Technical Electives",
+            "total_course_req": 6,
+            "total_credit_req": 18
+        }
+    },
+    {
+        "id": 101,
+        "req_id": 6,
+        "course_code": "CS 556",
+        "alts": [],
+        "Requirement": {
+            "id": 6,
+            "id_name": "cs_tech_electives",
+            "display_name": "Computer Science Technical Electives",
+            "total_course_req": 6,
+            "total_credit_req": 18
+        }
+    },
+    {
+        "id": 102,
+        "req_id": 6,
+        "course_code": "CS 558",
+        "alts": [],
+        "Requirement": {
+            "id": 6,
+            "id_name": "cs_tech_electives",
+            "display_name": "Computer Science Technical Electives",
+            "total_course_req": 6,
+            "total_credit_req": 18
+        }
+    },
+    {
+        "id": 103,
+        "req_id": 6,
+        "course_code": "CS 562",
+        "alts": [],
+        "Requirement": {
+            "id": 6,
+            "id_name": "cs_tech_electives",
+            "display_name": "Computer Science Technical Electives",
+            "total_course_req": 6,
+            "total_credit_req": 18
+        }
+    },
+    {
+        "id": 104,
+        "req_id": 6,
+        "course_code": "CS 563",
+        "alts": [],
+        "Requirement": {
+            "id": 6,
+            "id_name": "cs_tech_electives",
+            "display_name": "Computer Science Technical Electives",
+            "total_course_req": 6,
+            "total_credit_req": 18
+        }
+    },
+    {
+        "id": 105,
+        "req_id": 6,
+        "course_code": "CS 565",
+        "alts": [],
+        "Requirement": {
+            "id": 6,
+            "id_name": "cs_tech_electives",
+            "display_name": "Computer Science Technical Electives",
+            "total_course_req": 6,
+            "total_credit_req": 18
+        }
+    },
+    {
+        "id": 106,
+        "req_id": 6,
+        "course_code": "CS 567",
+        "alts": [],
+        "Requirement": {
+            "id": 6,
+            "id_name": "cs_tech_electives",
+            "display_name": "Computer Science Technical Electives",
+            "total_course_req": 6,
+            "total_credit_req": 18
+        }
+    },
+    {
+        "id": 107,
+        "req_id": 6,
+        "course_code": "CS 571",
+        "alts": [],
+        "Requirement": {
+            "id": 6,
+            "id_name": "cs_tech_electives",
+            "display_name": "Computer Science Technical Electives",
+            "total_course_req": 6,
+            "total_credit_req": 18
+        }
+    },
+    {
+        "id": 108,
+        "req_id": 6,
+        "course_code": "CS 572",
+        "alts": [],
+        "Requirement": {
+            "id": 6,
+            "id_name": "cs_tech_electives",
+            "display_name": "Computer Science Technical Electives",
+            "total_course_req": 6,
+            "total_credit_req": 18
+        }
+    },
+    {
+        "id": 109,
+        "req_id": 6,
+        "course_code": "CS 574",
+        "alts": [],
+        "Requirement": {
+            "id": 6,
+            "id_name": "cs_tech_electives",
+            "display_name": "Computer Science Technical Electives",
+            "total_course_req": 6,
+            "total_credit_req": 18
+        }
+    },
+    {
+        "id": 110,
+        "req_id": 6,
+        "course_code": "CS 575",
+        "alts": [],
+        "Requirement": {
+            "id": 6,
+            "id_name": "cs_tech_electives",
+            "display_name": "Computer Science Technical Electives",
+            "total_course_req": 6,
+            "total_credit_req": 18
+        }
+    },
+    {
+        "id": 111,
+        "req_id": 6,
+        "course_code": "CS 576",
+        "alts": [],
+        "Requirement": {
+            "id": 6,
+            "id_name": "cs_tech_electives",
+            "display_name": "Computer Science Technical Electives",
+            "total_course_req": 6,
+            "total_credit_req": 18
+        }
+    },
+    {
+        "id": 112,
+        "req_id": 6,
+        "course_code": "CS 579",
+        "alts": [],
+        "Requirement": {
+            "id": 6,
+            "id_name": "cs_tech_electives",
+            "display_name": "Computer Science Technical Electives",
+            "total_course_req": 6,
+            "total_credit_req": 18
+        }
+    },
+    {
+        "id": 113,
+        "req_id": 6,
+        "course_code": "CS 580",
+        "alts": [],
+        "Requirement": {
+            "id": 6,
+            "id_name": "cs_tech_electives",
+            "display_name": "Computer Science Technical Electives",
+            "total_course_req": 6,
+            "total_credit_req": 18
+        }
+    },
+    {
+        "id": 114,
+        "req_id": 6,
+        "course_code": "CS 581",
+        "alts": [],
+        "Requirement": {
+            "id": 6,
+            "id_name": "cs_tech_electives",
+            "display_name": "Computer Science Technical Electives",
+            "total_course_req": 6,
+            "total_credit_req": 18
+        }
+    },
+    {
+        "id": 115,
+        "req_id": 6,
+        "course_code": "CS 582",
+        "alts": [],
+        "Requirement": {
+            "id": 6,
+            "id_name": "cs_tech_electives",
+            "display_name": "Computer Science Technical Electives",
+            "total_course_req": 6,
+            "total_credit_req": 18
+        }
+    },
+    {
+        "id": 116,
+        "req_id": 6,
+        "course_code": "CS 583",
+        "alts": [],
+        "Requirement": {
+            "id": 6,
+            "id_name": "cs_tech_electives",
+            "display_name": "Computer Science Technical Electives",
+            "total_course_req": 6,
+            "total_credit_req": 18
+        }
+    },
+    {
+        "id": 117,
+        "req_id": 6,
+        "course_code": "CS 584",
+        "alts": [],
+        "Requirement": {
+            "id": 6,
+            "id_name": "cs_tech_electives",
+            "display_name": "Computer Science Technical Electives",
+            "total_course_req": 6,
+            "total_credit_req": 18
+        }
+    },
+    {
+        "id": 118,
+        "req_id": 6,
+        "course_code": "CS 586",
+        "alts": [],
+        "Requirement": {
+            "id": 6,
+            "id_name": "cs_tech_electives",
+            "display_name": "Computer Science Technical Electives",
+            "total_course_req": 6,
+            "total_credit_req": 18
+        }
+    },
+    {
+        "id": 119,
+        "req_id": 6,
+        "course_code": "CS 588",
+        "alts": [],
+        "Requirement": {
+            "id": 6,
+            "id_name": "cs_tech_electives",
+            "display_name": "Computer Science Technical Electives",
+            "total_course_req": 6,
+            "total_credit_req": 18
+        }
+    },
+    {
+        "id": 120,
+        "req_id": 6,
+        "course_code": "CS 493",
+        "alts": [],
+        "Requirement": {
+            "id": 6,
+            "id_name": "cs_tech_electives",
+            "display_name": "Computer Science Technical Electives",
+            "total_course_req": 6,
+            "total_credit_req": 18
+        }
+    }
+]

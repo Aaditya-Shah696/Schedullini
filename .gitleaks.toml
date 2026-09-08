@@ -1,0 +1,17 @@
+# gitleaks config. Extends the default ruleset.
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Known-safe paths and placeholder values"
+paths = [
+  # Documented placeholder env files (contain empty values only).
+  '''backend/\.env\.example''',
+  # The dev-bypass UUID used by local tooling and Cypress is not a secret.
+  '''frontend/cypress\.config\.ts''',
+]
+regexes = [
+  '''11111111-1111-4111-8111-111111111111''',
+  '''dev-only-insecure-key-do-not-deploy''',
+]

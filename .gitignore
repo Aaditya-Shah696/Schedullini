@@ -1,0 +1,36 @@
+# Scratch/planning docs (house rule: never committed)
+.docs/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+backend/.venv/
+backend/db.sqlite3*
+backend/staticfiles/
+backend/media/
+backend/.pytest_cache/
+backend/.ruff_cache/
+backend/eval-results.json
+
+# Node / frontend
+node_modules/
+frontend/dist/
+frontend/tsconfig.tsbuildinfo
+frontend/.env.local
+frontend/cypress/screenshots/
+frontend/cypress/videos/
+
+# Local env files (only .env.example is tracked)
+.env
+*.env.local
+
+# Editor/OS noise
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store
+
+# Claude Code local config (launch.json for the preview tool, session lock
+# files, etc.) — machine-local, never shared via the repo.
+.claude/

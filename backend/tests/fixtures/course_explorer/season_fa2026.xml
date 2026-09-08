@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<season id="fall" year="2026">
+  <subject id="CS" href="https://courses.illinois.edu/cisapp/explorer/schedule/2026/fall/CS.xml">Computer Science</subject>
+  <subject id="MATH" href="https://courses.illinois.edu/cisapp/explorer/schedule/2026/fall/MATH.xml">Mathematics</subject>
+</season>
