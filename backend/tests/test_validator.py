@@ -9,7 +9,7 @@ TODAY = "Summer 2026"  # tests pin today_term so they don't drift with the clock
 
 
 def state(**kwargs):
-    defaults = dict(completed={"CS 124": "Spring 2026"}, planned={}, max_credits=17, today_term=TODAY)
+    defaults = {"completed": {"CS 124": "Spring 2026"}, "planned": {}, "max_credits": 17, "today_term": TODAY}
     defaults.update(kwargs)
     return BoardState(**defaults)
 

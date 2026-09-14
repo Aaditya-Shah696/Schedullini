@@ -16,9 +16,8 @@ from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
 from django.utils.text import slugify
 
-from catalog.models import GenEdCategory, Major, Requirement, RequirementSet
 from catalog.management.commands.sync_geneds import ensure_categories
-from catalog.models import Course
+from catalog.models import Course, GenEdCategory, Major, Requirement, RequirementSet
 from catalog.requirement_schema import load_spec_with_extends, referential_errors
 
 DATA_DIR = Path(__file__).resolve().parents[3] / "requirements_data"
@@ -47,7 +46,7 @@ class Command(BaseCommand):
         for path in paths:
             try:
                 spec = load_spec_with_extends(path, DATA_DIR)
-            except Exception as e:  # pydantic/yaml/extends errors — report per file, keep going
+            except Exception as e:  # noqa: BLE001 - pydantic/yaml/extends errors — report per file, keep going
                 self.stderr.write(self.style.ERROR(f"{path.name}: schema error: {e}"))
                 failures += 1
                 continue

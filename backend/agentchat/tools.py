@@ -10,18 +10,22 @@ control result size.
 from __future__ import annotations
 
 import json
+from collections.abc import Callable
 from contextvars import ContextVar
 from dataclasses import dataclass, field
-from typing import Callable, Optional
 
 from django.conf import settings
 
-from agentchat.providers.base import tool
-
 from accounts.models import Profile
 from accounts.services import profile_dict
+from agentchat.providers.base import tool
 from catalog.models import Major
-from core.exceptions import ConfirmationRequired, HardViolation, MalformedInput, SchedulliniError
+from core.exceptions import (
+    ConfirmationRequired,
+    HardViolation,
+    MalformedInput,
+    SchedulliniError,
+)
 from core.ops import parse_ops
 from core.terms import grad_term_from_date, normalize_term
 from planning import services
@@ -43,7 +47,7 @@ class ToolContext:
         return Profile.objects.select_related("major").get(user_id=self.user_id)
 
 
-_current: ContextVar[Optional[ToolContext]] = ContextVar("schedullini_tool_context", default=None)
+_current: ContextVar[ToolContext | None] = ContextVar("schedullini_tool_context", default=None)
 
 
 def set_tool_context(ctx: ToolContext) -> None:
@@ -559,7 +563,7 @@ def confirm_transcript(transcript_id: str, courses: dict, confirm_token: str = "
 
 
 @tool
-def edit_completed_course_credits(code: str, credits: Optional[float] = None) -> str:
+def edit_completed_course_credits(code: str, credits: float | None = None) -> str:
     """Correct the credit-hours recorded for an already-COMPLETED
     variable-credit course (e.g. Special Topics, Individual Study) when the
     student says the catalog's generic value is wrong for what they actually

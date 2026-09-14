@@ -1,11 +1,11 @@
 from __future__ import annotations
 
 import uuid
-from datetime import date
 
 from django.conf import settings
 from django.db import transaction
 from django.db.models import F
+from django.utils import timezone
 
 from accounts.models import CompletedCourse, DailyUsage, Profile
 from core.exceptions import BudgetExceeded, MalformedInput, NotFound
@@ -35,7 +35,7 @@ def check_daily_budget(user_id: str, projected: int = 0) -> None:
     `projected` adds the current turn's not-yet-persisted usage, so a
     mid-turn check can catch an over-budget turn before it finishes.
     """
-    usage = DailyUsage.objects.filter(user_id=uuid.UUID(user_id), date=date.today()).first()
+    usage = DailyUsage.objects.filter(user_id=uuid.UUID(user_id), date=timezone.localdate()).first()
     used = (usage.tokens_in + usage.tokens_out if usage else 0) + projected
     if used >= settings.DAILY_TOKEN_BUDGET:
         raise BudgetExceeded(
@@ -64,7 +64,7 @@ def set_completed_course_credits(user_id: str, code: str, credits: float | None)
 
 @transaction.atomic
 def record_usage(user_id: str, tokens_in: int, tokens_out: int, cost_millicents: int) -> None:
-    row, _ = DailyUsage.objects.get_or_create(user_id=uuid.UUID(user_id), date=date.today())
+    row, _ = DailyUsage.objects.get_or_create(user_id=uuid.UUID(user_id), date=timezone.localdate())
     DailyUsage.objects.filter(pk=row.pk).update(
         tokens_in=F("tokens_in") + tokens_in,
         tokens_out=F("tokens_out") + tokens_out,

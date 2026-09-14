@@ -300,7 +300,7 @@ class AgentRunner:
             except Exception as e:  # a tool crashing must not kill the turn
                 log.exception("tool %s crashed", tc.name)
                 result = (json.dumps({"error": "tool_error", "message": str(e)[:200]}), True)
-        content, is_error = result
+        _content, is_error = result
         log.info(
             "tool_call",
             extra={

@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from typing import ClassVar
+
 from django.db import models
 
 
@@ -23,7 +25,9 @@ class Course(models.Model):
     synced_at = models.DateTimeField(auto_now=True)
 
     class Meta:
-        ordering = ["subject", "number"]
+        # List, not tuple: `ordering`'s container type is part of Django's
+        # migration state, and a tuple here would spuriously flag a migration.
+        ordering: ClassVar[list[str]] = ["subject", "number"]
 
     def __str__(self) -> str:
         return self.code
@@ -41,8 +45,8 @@ class CourseOffering(models.Model):
     season = models.CharField(max_length=8)  # Spring | Summer | Fall
 
     class Meta:
-        unique_together = [("course", "year", "season")]
-        indexes = [models.Index(fields=["year", "season"])]
+        unique_together = (("course", "year", "season"),)
+        indexes = (models.Index(fields=["year", "season"]),)
 
 
 class GenEdCategory(models.Model):
@@ -60,7 +64,7 @@ class CourseGenEd(models.Model):
     category = models.ForeignKey(GenEdCategory, on_delete=models.CASCADE, related_name="courses")
 
     class Meta:
-        unique_together = [("course", "category")]
+        unique_together = (("course", "category"),)
 
 
 class GradeDistribution(models.Model):
@@ -91,7 +95,7 @@ class RequirementSet(models.Model):
     loaded_at = models.DateTimeField(auto_now=True)
 
     class Meta:
-        unique_together = [("major", "catalog_year")]
+        unique_together = (("major", "catalog_year"),)
 
     def __str__(self) -> str:
         return f"{self.major.name} ({self.catalog_year})"
@@ -112,12 +116,12 @@ class Requirement(models.Model):
     `unmodeled` holds prose the DSL can't express; excluded from coverage math.
     """
 
-    KINDS = [
+    KINDS = (
         ("course_list", "course_list"),
         ("credits_filter", "credits_filter"),
         ("gened_category", "gened_category"),
         ("unmodeled", "unmodeled"),
-    ]
+    )
 
     requirement_set = models.ForeignKey(RequirementSet, on_delete=models.CASCADE, related_name="requirements")
     key = models.CharField(max_length=64)
@@ -132,8 +136,8 @@ class Requirement(models.Model):
     order = models.IntegerField(default=0)
 
     class Meta:
-        unique_together = [("requirement_set", "key")]
-        ordering = ["order", "id"]
+        unique_together = (("requirement_set", "key"),)
+        ordering: ClassVar[list[str]] = ["order", "id"]
 
     def __str__(self) -> str:
         return f"{self.requirement_set}: {self.key}"

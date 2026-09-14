@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import asyncio
 import threading
-from typing import AsyncIterator
+from collections.abc import AsyncIterator
 
 from core.sse import SSEEvent
 
@@ -83,7 +83,7 @@ def release_turn_slot() -> None:
     _turn_slots.release()
 
 
-def run_in_worker(bridge: EventBridge, fn, *args) -> "asyncio.Future":
+def run_in_worker(bridge: EventBridge, fn, *args) -> asyncio.Future:
     """Run `fn(*args)` in a thread; always close the bridge afterwards."""
 
     def _target() -> None:

@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass
-from datetime import date
+from datetime import UTC, date, datetime
 
 from core.exceptions import MalformedInput
 
@@ -31,7 +31,7 @@ class Term:
         return f"{self.season} {self.year}"
 
     @classmethod
-    def parse(cls, raw: str) -> "Term":
+    def parse(cls, raw: str) -> Term:
         if not isinstance(raw, str):
             raise MalformedInput(f"term must be a string, got {type(raw).__name__}")
         m = _TERM_RE.match(raw.strip())
@@ -40,7 +40,7 @@ class Term:
         season = m.group(1).capitalize()
         return cls(year=int(m.group(2)), season_index=_SEASON_INDEX[season])
 
-    def next(self, include_summer: bool = False) -> "Term":
+    def next(self, include_summer: bool = False) -> Term:
         if include_summer:
             if self.season_index == len(SEASONS) - 1:
                 return Term(self.year + 1, 0)
@@ -79,7 +79,9 @@ def terms_between(start: str, end_grad_term: str, include_summer: bool = False) 
 
 def current_term(today: date | None = None) -> str:
     """The academic term containing (or next following) `today`."""
-    d = today or date.today()
+    # This module stays framework-agnostic (no Django import); UTC matches
+    # the project's TIME_ZONE setting, so this lines up with timezone.localdate().
+    d = today or datetime.now(UTC).date()
     if d.month <= 5:
         return f"Spring {d.year}"
     if d.month <= 7:

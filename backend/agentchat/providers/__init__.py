@@ -10,7 +10,7 @@ House rule: a missing key for the selected provider raises
 
 from __future__ import annotations
 
-from functools import lru_cache
+from functools import cache
 
 from django.conf import settings
 
@@ -32,19 +32,19 @@ from .base import (
 
 __all__ = [
     "Provider",
-    "ToolSpec",
     "ToolCall",
+    "ToolSpec",
     "TurnResult",
     "Usage",
-    "tool",
-    "text_block",
-    "tool_result_block",
-    "strip_cache_control",
     "cancelled_tool_results",
     "extract_text",
     "get_provider",
     "infer_provider",
     "provider_for_model",
+    "strip_cache_control",
+    "text_block",
+    "tool",
+    "tool_result_block",
 ]
 
 
@@ -62,7 +62,7 @@ def _build(name: str) -> Provider:
     )
 
 
-@lru_cache(maxsize=None)
+@cache
 def _cached(name: str) -> Provider:
     provider = _build(name)
     provider.check_configured()  # loud failure at first use if the key is missing

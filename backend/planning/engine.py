@@ -12,8 +12,8 @@ Counting rules:
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 from dataclasses import dataclass, field
-from typing import Iterable, Optional
 
 from accounts.models import Profile
 from catalog.models import Course, Requirement, RequirementSet
@@ -32,7 +32,7 @@ class CourseInfo:
     coreqs: tuple[tuple[str, ...], ...]  # OR-groups, same semantics as prereqs
     geneds: frozenset[str]
     typically_offered: dict
-    avg_gpa: Optional[float]
+    avg_gpa: float | None
 
     @property
     def level(self) -> int:
@@ -50,7 +50,7 @@ class CatalogIndex:
         self.credit_overrides = dict(credit_overrides or {})
 
     @classmethod
-    def from_db(cls) -> "CatalogIndex":
+    def from_db(cls) -> CatalogIndex:
         qs = Course.objects.prefetch_related("geneds__category").select_related("grades")
         courses: dict[str, CourseInfo] = {}
         for c in qs:
@@ -70,7 +70,7 @@ class CatalogIndex:
             )
         return cls(courses)
 
-    def get(self, code: str) -> Optional[CourseInfo]:
+    def get(self, code: str) -> CourseInfo | None:
         return self.courses.get(code)
 
     def credits_of(self, code: str, default: float = 0.0) -> float:
@@ -183,9 +183,7 @@ class RequirementEngine:
             return False
         if f.get("level_gte") is not None and info.number < f["level_gte"]:
             return False
-        if f.get("level_lt") is not None and info.number >= f["level_lt"]:
-            return False
-        return True
+        return not (f.get("level_lt") is not None and info.number >= f["level_lt"])
 
     def filter_candidates(self, req: Requirement) -> list[str]:
         f = req.course_filter or {}

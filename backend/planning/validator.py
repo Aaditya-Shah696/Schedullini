@@ -12,8 +12,8 @@ All facts come from CatalogIndex/RequirementEngine — no private catalog copies
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 from dataclasses import dataclass, field
-from typing import Iterable, Optional
 
 from core import ops as O
 from core.exceptions import MalformedInput
@@ -190,8 +190,8 @@ def _is_summer(term: str) -> bool:
 def apply_ops_to_state(
     state: BoardState,
     ops: list[O.PlanOp],
-    cleared_capture: Optional[dict[str, list[str]]] = None,
-    reorder_capture: Optional[dict[int, list[str]]] = None,
+    cleared_capture: dict[str, list[str]] | None = None,
+    reorder_capture: dict[int, list[str]] | None = None,
 ) -> tuple[BoardState, list[Violation]]:
     """Apply a batch to a copy of `state`, collecting op-level hard violations.
 
@@ -204,7 +204,7 @@ def apply_ops_to_state(
     hard: list[Violation] = []
     planned = {t: list(codes) for t, codes in state.planned.items()}
 
-    def placed_term(code: str) -> Optional[str]:
+    def placed_term(code: str) -> str | None:
         for t, codes in planned.items():
             if code in codes:
                 return t

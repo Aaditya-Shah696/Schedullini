@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import uuid
+from typing import ClassVar
 
 from django.db import models
 
@@ -34,7 +35,7 @@ class CompletedCourse(models.Model):
     confirmation — never directly by parsing.
     """
 
-    SOURCES = [("transcript", "transcript"), ("manual", "manual"), ("conversation", "conversation")]
+    SOURCES = (("transcript", "transcript"), ("manual", "manual"), ("conversation", "conversation"))
 
     profile = models.ForeignKey(Profile, on_delete=models.CASCADE, related_name="completed_courses")
     code = models.CharField(max_length=16)
@@ -46,8 +47,10 @@ class CompletedCourse(models.Model):
     credits_override = models.FloatField(null=True, blank=True)
 
     class Meta:
-        unique_together = [("profile", "code")]
-        ordering = ["term", "code"]
+        unique_together = (("profile", "code"),)
+        # Keep as a list, not a tuple: `ordering`'s exact container type is part of
+        # Django's migration state, and a tuple here would spuriously flag a migration.
+        ordering: ClassVar[list[str]] = ["term", "code"]
 
 
 class DailyUsage(models.Model):
@@ -61,4 +64,4 @@ class DailyUsage(models.Model):
     cost_millicents = models.BigIntegerField(default=0)
 
     class Meta:
-        unique_together = [("user_id", "date")]
+        unique_together = (("user_id", "date"),)

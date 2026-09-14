@@ -242,8 +242,8 @@ def test_confirm_transcript_service_writes_completed_courses(student):
 def test_set_completed_course_credits_round_trip(student):
     from accounts.services import set_completed_course_credits
     from core.exceptions import MalformedInput, NotFound
-    from planning.engine import engine_for
     from planning import services as plan_services
+    from planning.engine import engine_for
 
     profile, plan = student  # conftest gives this profile a completed "CS 124"
     course = set_completed_course_credits(str(profile.user_id), "CS 124", 1.0)
@@ -303,7 +303,7 @@ def test_get_transcript_draft_unknown_transcript_id_is_error_not_crash(tool_ctx)
 def test_confirm_transcript_tool_is_gated_and_writes_nothing_until_accepted(tool_ctx, student):  # noqa: F811
     from agentchat.tools import confirm_transcript
 
-    ctx, events = tool_ctx
+    _ctx, events = tool_ctx
     profile, _ = student
     transcript = _staged_transcript(profile.user_id, terms={"": ["CS 128"]})
 
@@ -333,7 +333,7 @@ def test_structure_with_llm_checks_daily_budget_first(settings):
     """Transcript LLM structuring must not bypass the daily budget — a
     student already over budget gets BudgetExceeded before any provider
     call, exactly like an agent-loop turn."""
-    from datetime import date
+    from django.utils import timezone
 
     from accounts.models import DailyUsage
     from core.exceptions import BudgetExceeded
@@ -341,7 +341,7 @@ def test_structure_with_llm_checks_daily_budget_first(settings):
 
     user_id = str(uuid.uuid4())
     settings.DAILY_TOKEN_BUDGET = 100
-    DailyUsage.objects.create(user_id=user_id, date=date.today(), tokens_in=100, tokens_out=0)
+    DailyUsage.objects.create(user_id=user_id, date=timezone.localdate(), tokens_in=100, tokens_out=0)
     with pytest.raises(BudgetExceeded):
         structure_with_llm("Fall 2025\nCS 124", user_id)
 

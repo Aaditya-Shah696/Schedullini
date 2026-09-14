@@ -211,7 +211,7 @@ def test_thread_detail_includes_events_for_resume(auth_client, student):
     from agentchat.models import ChatMessage, ChatThread
     from planning import services
 
-    profile, plan = student
+    profile, _plan = student
     created = auth_client.post("/api/chat/threads", content_type="application/json")
     thread_id = created.json()["id"]
     thread = ChatThread.objects.get(id=thread_id)

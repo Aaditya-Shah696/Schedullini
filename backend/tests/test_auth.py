@@ -1,5 +1,6 @@
 import time
 import uuid
+from typing import ClassVar
 
 import jwt
 import pytest
@@ -101,7 +102,7 @@ def test_middleware_dispatches_via_acall_for_an_async_chain(settings):
     assert iscoroutinefunction(mw)  # Django's dispatcher checks this
 
     class FakeRequest:
-        META = {"HTTP_X_DEV_USER_ID": str(uuid.uuid4())}
+        META: ClassVar[dict] = {"HTTP_X_DEV_USER_ID": str(uuid.uuid4())}
 
     request = FakeRequest()
     result = asyncio.run(mw(request))

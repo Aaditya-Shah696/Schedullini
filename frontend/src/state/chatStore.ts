@@ -50,8 +50,13 @@ export function friendlyMessage(code: string | undefined, fallback: string): str
   return (code && ERROR_MESSAGES[code]) || fallback;
 }
 
+export interface ChatAttachment {
+  name: string;
+  kind: "pdf";
+}
+
 export type ChatEntry =
-  | { kind: "user"; id: string; text: string }
+  | { kind: "user"; id: string; text: string; attachment?: ChatAttachment }
   | { kind: "assistant"; id: string; text: string; streaming: boolean }
   | { kind: "tool"; id: string; tool: string; done: boolean; isError: boolean }
   | { kind: "diff"; id: string; patch: PlanPatch; undone: boolean }
@@ -95,7 +100,11 @@ interface ChatStore {
   // refused (another turn streaming); true otherwise, even if it later
   // errors server-side. resolveConfirm uses this to decide whether the
   // card may show resolved.
-  send: (text: string, confirm?: { token: string; accept: boolean }) => Promise<boolean>;
+  send: (
+    text: string,
+    confirm?: { token: string; accept: boolean },
+    attachment?: ChatAttachment,
+  ) => Promise<boolean>;
   stop: () => void;
   resolveConfirm: (id: string, accept: boolean) => Promise<void>;
   markDiffUndone: (eventId: number) => void;
@@ -203,12 +212,16 @@ export const useChatStore = create<ChatStore>((set, get) => ({
     return created.id;
   },
 
-  send: async (text: string, confirm?: { token: string; accept: boolean }) => {
+  send: async (
+    text: string,
+    confirm?: { token: string; accept: boolean },
+    attachment?: ChatAttachment,
+  ) => {
     if (get().streaming) return false;
     const threadId = await get().ensureThread();
     const abort = new AbortController();
 
-    const userEntry: ChatEntry = { kind: "user", id: eid(), text };
+    const userEntry: ChatEntry = { kind: "user", id: eid(), text, attachment };
     const assistantId = eid();
     set({
       entries: [

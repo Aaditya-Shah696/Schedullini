@@ -1,6 +1,12 @@
 import pytest
 
-from planning.generator import GenerationRequest, generate_plan, place_greedy, select_courses, select_filler
+from planning.generator import (
+    GenerationRequest,
+    generate_plan,
+    place_greedy,
+    select_courses,
+    select_filler,
+)
 from planning.validator import BoardState, validate_board
 
 pytestmark = pytest.mark.django_db
@@ -9,12 +15,12 @@ TODAY = "Summer 2026"
 
 
 def _request(**kwargs):
-    defaults = dict(
-        start_term="Fall 2026",
-        grad_term="Fall 2028",
-        completed={"CS 124", "MATH 221"},
-        max_credits=16,
-    )
+    defaults = {
+        "start_term": "Fall 2026",
+        "grad_term": "Fall 2028",
+        "completed": {"CS 124", "MATH 221"},
+        "max_credits": 16,
+    }
     defaults.update(kwargs)
     return GenerationRequest(**defaults)
 
@@ -67,7 +73,7 @@ def test_property_generated_plan_is_valid(engine):
 def test_greedy_respects_offering_patterns(engine):
     req = _request()
     selected = ["CS 445"]  # fall-only
-    terms, unplaced = place_greedy(engine, req, selected)
+    terms, _unplaced = place_greedy(engine, req, selected)
     for term, codes in terms.items():
         if "CS 445" in codes:
             assert term.startswith("Fall")

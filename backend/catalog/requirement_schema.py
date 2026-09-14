@@ -11,7 +11,7 @@ against every YAML in requirements_data/.
 from __future__ import annotations
 
 from pathlib import Path
-from typing import Literal, Optional
+from typing import Literal
 
 import yaml
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
@@ -35,9 +35,9 @@ class CourseRef(BaseModel):
 
 class CourseFilter(BaseModel):
     model_config = ConfigDict(extra="forbid")
-    subject: Optional[str] = None
-    level_gte: Optional[int] = None
-    level_lt: Optional[int] = None
+    subject: str | None = None
+    level_gte: int | None = None
+    level_lt: int | None = None
     include: list[str] = Field(default_factory=list)
     exclude: list[str] = Field(default_factory=list)
 
@@ -53,14 +53,14 @@ class RequirementSpec(BaseModel):
     label: str
     kind: Literal["course_list", "credits_filter", "gened_category", "unmodeled"]
     courses: list[CourseRef] = Field(default_factory=list)
-    filter: Optional[CourseFilter] = None
-    gened_key: Optional[str] = None
+    filter: CourseFilter | None = None
+    gened_key: str | None = None
     n_required: int = 0
     min_credits: float = 0
-    unmodeled: Optional[str] = None
+    unmodeled: str | None = None
 
     @model_validator(mode="after")
-    def _kind_consistency(self) -> "RequirementSpec":
+    def _kind_consistency(self) -> RequirementSpec:
         if self.kind == "course_list":
             if not self.courses:
                 raise ValueError(f"{self.key}: course_list requires a non-empty courses list")
@@ -90,10 +90,10 @@ class RequirementSetSpec(BaseModel):
     total_credits: int
     requirements: list[RequirementSpec]
     # Stem of another requirements_data/*.yaml file to inherit from; see resolve_extends().
-    extends: Optional[str] = None
+    extends: str | None = None
 
     @model_validator(mode="after")
-    def _unique_keys(self) -> "RequirementSetSpec":
+    def _unique_keys(self) -> RequirementSetSpec:
         keys = [r.key for r in self.requirements]
         dupes = {k for k in keys if keys.count(k) > 1}
         if dupes:

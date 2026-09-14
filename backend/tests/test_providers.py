@@ -25,15 +25,14 @@ from agentchat.providers.base import (
 )
 from agentchat.tools import ALL_TOOLS
 
-
 # --- tool schema derivation ---------------------------------------------------
 
 
 def _example(
     query: str = "",
     limit: int = 10,
-    codes: list[str] = None,
-    ops: list[dict] = None,
+    codes: list[str] | None = None,
+    ops: list[dict] | None = None,
     opts: dict | None = None,
 ) -> str:
     """A tool summary line.
@@ -51,7 +50,7 @@ def _example(
 
 def test_tool_schema_types_and_required():
     def sample(a: str, b: int = 3, c: float = 1.0, d: bool = False,
-              e: list[str] = None, f: list[dict] = None, g: dict | None = None) -> str:
+              e: list[str] | None = None, f: list[dict] | None = None, g: dict | None = None) -> str:
         """Do a thing.
 
         Args:

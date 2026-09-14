@@ -46,7 +46,7 @@ def test_parse_coreqs_concurrent_enrollment_or_group():
 
 
 def test_parse_coreqs_ignores_unrelated_prereq_prose():
-    groups, prose = parse_coreqs("Prerequisite: CS 225. Credit or concurrent registration in CS 233.")
+    groups, _prose = parse_coreqs("Prerequisite: CS 225. Credit or concurrent registration in CS 233.")
     assert groups == [["CS 233"]]
 
 

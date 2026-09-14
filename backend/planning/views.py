@@ -6,8 +6,6 @@ No LLM call happens on drag — validation here is pure Postgres/engine work.
 
 from __future__ import annotations
 
-from typing import Optional
-
 from django.http import JsonResponse
 from pydantic import BaseModel, Field
 
@@ -21,13 +19,13 @@ from planning.validator import validate_board
 
 class EditsBody(BaseModel):
     ops: list[dict] = Field(min_length=1)
-    plan_version: Optional[int] = None
-    confirm_token: Optional[str] = None
+    plan_version: int | None = None
+    confirm_token: str | None = None
 
 
 class UndoBody(BaseModel):
-    plan_version: Optional[int] = None
-    event_id: Optional[int] = None
+    plan_version: int | None = None
+    event_id: int | None = None
 
 
 @api_view(["GET"])

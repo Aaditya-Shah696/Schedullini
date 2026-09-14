@@ -3,7 +3,7 @@
 
 import { useEffect, useRef, useState, type DragEvent } from "react";
 import { GoHistory, GoPaperclip } from "react-icons/go";
-import styled from "styled-components";
+import styled, { css } from "styled-components";
 
 import { ApiError, api, uploadFile } from "../../api/client";
 import type { CourseDetail } from "../../api/types";
@@ -74,13 +74,10 @@ export default function ChatPane() {
     try {
       const result = await uploadFile<TranscriptDraft>("/api/transcripts", file);
       setTranscriptDraft(result);
-      const total = Object.values(result.draft.terms).reduce((n, codes) => n + codes.length, 0);
       void send(
-        `I uploaded my transcript (id ${result.id}). The parser found ${total} courses` +
-          (result.draft.unknown_codes.length
-            ? `, ${result.draft.unknown_codes.length} of which aren't in the catalog`
-            : "") +
-          ". Walk me through confirming them.",
+        `Here's my transcript (id ${result.id}). Walk me through confirming it.`,
+        undefined,
+        { name: file.name, kind: "pdf" },
       );
     } catch (e) {
       setUploadError(e instanceof ApiError ? e.message : "Couldn't upload that transcript — try again.");
@@ -275,12 +272,21 @@ function Entry({
 }) {
   switch (entry.kind) {
     case "user":
-      return <UserBubble>{entry.text}</UserBubble>;
+      // With an attachment, the card carries the "I uploaded X" meaning —
+      // the auto-generated instruction text stays out of the transcript
+      // (the agent still receives it; nothing to re-read here).
+      return entry.attachment ? (
+        <AttachmentChip data-cy="chat-attachment">
+          <AttachmentIcon>📄</AttachmentIcon>
+          <AttachmentName>{entry.attachment.name}</AttachmentName>
+        </AttachmentChip>
+      ) : (
+        <UserBubble>{entry.text}</UserBubble>
+      );
     case "assistant":
       return entry.text || entry.streaming ? (
-        <AssistantBubble data-cy="assistant-message">
+        <AssistantBubble data-cy="assistant-message" $streaming={entry.streaming}>
           <AssistantMarkdown text={entry.text} onCourseClick={onCourseClick} />
-          {entry.streaming && <Cursor>▍</Cursor>}
         </AssistantBubble>
       ) : null;
     case "tool":
@@ -502,7 +508,33 @@ const UserBubble = styled.div`
   white-space: pre-wrap;
 `;
 
-const AssistantBubble = styled.div`
+const AttachmentChip = styled.div`
+  align-self: flex-end;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #fff;
+  border: 1px solid #e3c8b5;
+  border-radius: 10px;
+  padding: 8px 12px;
+  max-width: 85%;
+`;
+
+const AttachmentIcon = styled.span`
+  font-size: 20px;
+  line-height: 1;
+`;
+
+const AttachmentName = styled.span`
+  font-size: 13px;
+  font-weight: 600;
+  color: #333;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+`;
+
+const AssistantBubble = styled.div<{ $streaming?: boolean }>`
   align-self: flex-start;
   background: #f2f4f7;
   border-radius: 12px 12px 12px 2px;
@@ -519,6 +551,32 @@ const AssistantBubble = styled.div`
   > *:last-child {
     margin-bottom: 0;
   }
+
+  /* Cursor as a pseudo-element on the last block's own content, not a
+     sibling after it — stays inline with the last line instead of
+     dropping to a new line below the message. A thin bar (not a block
+     glyph) drawn with CSS rather than a Unicode character, so it's a
+     consistent shape across fonts. */
+  ${(p) =>
+    p.$streaming &&
+    css`
+      > *:last-child::after,
+      &:empty::after {
+        content: "";
+        display: inline-block;
+        width: 2px;
+        height: 1em;
+        margin-left: 3px;
+        vertical-align: text-bottom;
+        background: currentColor;
+        animation: blink 1s step-start infinite;
+      }
+      @keyframes blink {
+        50% {
+          opacity: 0;
+        }
+      }
+    `}
   p,
   ul,
   ol,
@@ -558,15 +616,6 @@ const AssistantBubble = styled.div`
   }
   a {
     color: #1b6bd8;
-  }
-`;
-
-const Cursor = styled.span`
-  animation: blink 1s step-start infinite;
-  @keyframes blink {
-    50% {
-      opacity: 0;
-    }
   }
 `;
 

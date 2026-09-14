@@ -24,12 +24,12 @@ import json
 import logging
 import os
 import uuid as uuid_mod
-from typing import Callable
+from collections.abc import Callable
 
 from django.conf import settings
 from google import genai
-from google.genai import types
 from google.genai import errors as genai_errors
+from google.genai import types
 
 from core.exceptions import ProviderNotConfigured
 
@@ -77,9 +77,7 @@ def _is_retryable(e: Exception) -> bool:
     if code != 429:
         return False
     text = str(getattr(e, "message", "") or e).lower()
-    if "perday" in text.replace(" ", "") or "per day" in text or "requestsperday" in text.replace(" ", ""):
-        return False
-    return True
+    return not ("perday" in text.replace(" ", "") or "per day" in text or "requestsperday" in text.replace(" ", ""))
 
 
 class GeminiProvider:

@@ -6,13 +6,17 @@ import {
   type ReactNode,
 } from "react";
 
-import { DEV_USER_ID, supabase } from "./supabase";
+import { devUserId, supabase } from "./supabase";
 
 interface AuthState {
   ready: boolean;
   signedIn: boolean;
   email: string | null;
   signOut: () => Promise<void>;
+  // dev-bypass only — null/no-op outside it
+  devBypassEnabled: boolean;
+  activeDevUserId: string | null;
+  switchDevUser: (id: string) => void;
 }
 
 const AuthContext = createContext<AuthState>({
@@ -20,13 +24,22 @@ const AuthContext = createContext<AuthState>({
   signedIn: false,
   email: null,
   signOut: async () => {},
+  devBypassEnabled: false,
+  activeDevUserId: null,
+  switchDevUser: () => {},
 });
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   // starts ready when no async session check is pending (dev bypass or no Supabase client)
-  const [ready, setReady] = useState(Boolean(DEV_USER_ID) || !supabase);
-  const [signedIn, setSignedIn] = useState(Boolean(DEV_USER_ID));
-  const [email, setEmail] = useState<string | null>(DEV_USER_ID ? "dev@localhost" : null);
+  const [ready, setReady] = useState(devUserId.enabled || !supabase);
+  const [signedIn, setSignedIn] = useState(devUserId.enabled);
+  const [email, setEmail] = useState<string | null>(devUserId.enabled ? "dev@localhost" : null);
+  const [activeDevUserId, setActiveDevUserId] = useState<string | null>(devUserId.get());
+
+  useEffect(() => {
+    if (!devUserId.enabled) return;
+    return devUserId.subscribe(() => setActiveDevUserId(devUserId.get()));
+  }, []);
 
   useEffect(() => {
     if (!supabase) return;
@@ -45,11 +58,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const signOut = async () => {
     if (supabase) await supabase.auth.signOut();
-    setSignedIn(Boolean(DEV_USER_ID));
+    setSignedIn(devUserId.enabled);
   };
 
   return (
-    <AuthContext.Provider value={{ ready, signedIn, email, signOut }}>
+    <AuthContext.Provider
+      value={{
+        ready,
+        signedIn,
+        email,
+        signOut,
+        devBypassEnabled: devUserId.enabled,
+        activeDevUserId,
+        switchDevUser: devUserId.set,
+      }}
+    >
       {children}
     </AuthContext.Provider>
   );

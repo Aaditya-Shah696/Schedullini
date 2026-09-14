@@ -12,7 +12,7 @@ block of the newest turn.
 from __future__ import annotations
 
 import logging
-from typing import Callable
+from collections.abc import Callable
 
 import anthropic
 from django.conf import settings
@@ -120,15 +120,15 @@ class AnthropicProvider:
         on_text_delta: Callable[[str], None],
     ) -> TurnResult:
         client = self.client()
-        kwargs: dict = dict(
-            model=model,
-            max_tokens=max_tokens,
-            system=self._system_blocks(system),
-            messages=self._outbound_messages(messages),
-            tools=[to_anthropic_tool(t) for t in tools],
-            thinking={"type": "adaptive"},
-            output_config={"effort": effort},
-        )
+        kwargs: dict = {
+            "model": model,
+            "max_tokens": max_tokens,
+            "system": self._system_blocks(system),
+            "messages": self._outbound_messages(messages),
+            "tools": [to_anthropic_tool(t) for t in tools],
+            "thinking": {"type": "adaptive"},
+            "output_config": {"effort": effort},
+        }
         if long_context:
             kwargs["betas"] = ["context-management-2025-06-27"]
             kwargs["context_management"] = {"edits": [{"type": "clear_tool_uses_20250919"}]}

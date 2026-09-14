@@ -45,7 +45,7 @@ def real_catalog(django_db_setup, django_db_blocker):
     guaranteeing the outer transaction rolls back."""
     with django_db_blocker.unblock(), transaction.atomic():
         call_command("seed_from_legacy", verbosity=0)
-        call_command("load_requirements", **{"all": True}, verbosity=0)
+        call_command("load_requirements", all=True, verbosity=0)
         yield
         transaction.set_rollback(True)
 
@@ -75,9 +75,9 @@ def cs_major(real_catalog):
 
 
 def _profile(major, **kwargs):
-    defaults = dict(
-        user_id=uuid.uuid4(), email="realdata@test.edu", major=major, catalog_year="2024", max_credits=17,
-    )
+    defaults = {
+        "user_id": uuid.uuid4(), "email": "realdata@test.edu", "major": major, "catalog_year": "2024", "max_credits": 17,
+    }
     defaults.update(kwargs)
     return Profile.objects.create(**defaults)
 

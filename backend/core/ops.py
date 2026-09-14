@@ -6,7 +6,7 @@ board endpoint POST /api/plan/edits, PlanEvent rows, and plan_patch SSE frames.
 
 from __future__ import annotations
 
-from typing import Literal, Optional
+from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, ValidationError, field_validator
 
@@ -40,11 +40,11 @@ class Violation(BaseModel):
     detail: str
 
     @classmethod
-    def hard(cls, type: str, subject: str, detail: str) -> "Violation":
+    def hard(cls, type: str, subject: str, detail: str) -> Violation:
         return cls(type=type, severity="hard", subject=subject, detail=detail)
 
     @classmethod
-    def soft(cls, type: str, subject: str, detail: str) -> "Violation":
+    def soft(cls, type: str, subject: str, detail: str) -> Violation:
         return cls(type=type, severity="soft", subject=subject, detail=detail)
 
 
@@ -65,36 +65,36 @@ class PlanOp(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     op: Literal["add", "remove", "move", "clear_term", "reorder", "edit_credits"]
-    code: Optional[str] = None
-    term: Optional[str] = None
-    from_term: Optional[str] = None
-    to_term: Optional[str] = None
-    codes: Optional[list[str]] = None
-    credits: Optional[float] = None
+    code: str | None = None
+    term: str | None = None
+    from_term: str | None = None
+    to_term: str | None = None
+    codes: list[str] | None = None
+    credits: float | None = None
 
     @field_validator("code")
     @classmethod
-    def _norm_code(cls, v: Optional[str]) -> Optional[str]:
+    def _norm_code(cls, v: str | None) -> str | None:
         return " ".join(v.upper().split()) if v else v
 
     @field_validator("codes")
     @classmethod
-    def _norm_codes(cls, v: Optional[list[str]]) -> Optional[list[str]]:
+    def _norm_codes(cls, v: list[str] | None) -> list[str] | None:
         return [" ".join(c.upper().split()) for c in v] if v else v
 
     @field_validator("term", "from_term", "to_term")
     @classmethod
-    def _norm_term(cls, v: Optional[str]) -> Optional[str]:
+    def _norm_term(cls, v: str | None) -> str | None:
         return normalize_term(v) if v else v
 
     @field_validator("credits")
     @classmethod
-    def _check_credits(cls, v: Optional[float]) -> Optional[float]:
+    def _check_credits(cls, v: float | None) -> float | None:
         if v is not None and not (0 <= v <= 20):
             raise ValueError("credits must be between 0 and 20")
         return v
 
-    def structural_check(self) -> Optional[str]:
+    def structural_check(self) -> str | None:
         """Return an error string if required fields for this op are missing."""
         if self.op in ("add", "remove") and (not self.code or not self.term):
             return f"{self.op} requires code and term"
@@ -130,8 +130,8 @@ def parse_ops(raw: object) -> list[PlanOp]:
 def invert_ops(
     ops: list[PlanOp],
     cleared_courses: dict[str, list[str]],
-    prior_order: Optional[dict[int, list[str]]] = None,
-    prior_credits: Optional[dict[int, Optional[float]]] = None,
+    prior_order: dict[int, list[str]] | None = None,
+    prior_credits: dict[int, float | None] | None = None,
 ) -> list[dict]:
     """Compute inverse ops at apply time so undo replays rather than re-derives.
 

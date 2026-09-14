@@ -24,6 +24,10 @@ jobs:
     defaults:
       run:
         working-directory: backend
+    env:
+      # CI has no real secret store for this job; DEBUG opts into the dev-only
+      # SECRET_KEY fallback in settings.py.
+      DJANGO_DEBUG: "1"
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -49,6 +53,8 @@ jobs:
     defaults:
       run:
         working-directory: backend
+    env:
+      DJANGO_DEBUG: "1"
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5

@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import uuid
+from typing import ClassVar
 
 from django.db import models
 
@@ -17,11 +18,11 @@ class Plan(models.Model):
     updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
-        constraints = [
+        constraints = (
             models.UniqueConstraint(
                 fields=["user_id"], condition=models.Q(is_active=True), name="one_active_plan_per_user"
-            )
-        ]
+            ),
+        )
 
     def __str__(self) -> str:
         return f"Plan {self.pk} v{self.version} ({self.user_id})"
@@ -40,15 +41,17 @@ class PlanCourse(models.Model):
     credits_override = models.FloatField(null=True, blank=True)
 
     class Meta:
-        unique_together = [("plan", "code")]
-        ordering = ["term", "position", "id"]
+        unique_together = (("plan", "code"),)
+        # List, not tuple: `ordering`'s container type is part of Django's
+        # migration state, and a tuple here would spuriously flag a migration.
+        ordering: ClassVar[list[str]] = ["term", "position", "id"]
 
 
 class PlanEvent(models.Model):
     """One row per *applied batch* — the atomic unit of change, diff cards and
     undo. `inverse_ops` are computed at apply time so undo is a replay."""
 
-    ACTORS = [("user", "user"), ("agent", "agent"), ("system", "system")]
+    ACTORS = (("user", "user"), ("agent", "agent"), ("system", "system"))
 
     plan = models.ForeignKey(Plan, on_delete=models.CASCADE, related_name="events")
     actor = models.CharField(max_length=8, choices=ACTORS)
@@ -62,7 +65,7 @@ class PlanEvent(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
-        ordering = ["-plan_version"]
+        ordering: ClassVar[list[str]] = ["-plan_version"]
 
 
 class ConfirmationToken(models.Model):

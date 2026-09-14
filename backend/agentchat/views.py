@@ -23,10 +23,14 @@ from django.db import transaction
 from django.http import JsonResponse, StreamingHttpResponse
 from django.utils import timezone
 from pydantic import BaseModel, Field
-from typing import Optional
 
 from accounts.services import check_daily_budget, get_or_create_profile
-from agentchat.bridge import EventBridge, acquire_turn_slot, release_turn_slot, run_in_worker
+from agentchat.bridge import (
+    EventBridge,
+    acquire_turn_slot,
+    release_turn_slot,
+    run_in_worker,
+)
 from agentchat.models import ChatThread
 from agentchat.runner import AgentRunner
 from core.exceptions import (
@@ -43,7 +47,7 @@ from planning.models import PlanEvent
 
 class MessageBody(BaseModel):
     text: str = Field(min_length=1, max_length=8000)
-    confirm: Optional[dict] = None  # {"token": "...", "accept": true|false}
+    confirm: dict | None = None  # {"token": "...", "accept": true|false}
 
 
 @api_view(["POST", "GET"])

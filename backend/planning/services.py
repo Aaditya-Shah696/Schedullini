@@ -34,7 +34,12 @@ from core.exceptions import (
 )
 from core.ops import PlanOp, Violation, invert_ops
 from core.terms import current_term, normalize_term, term_sort_key, terms_between
-from planning.engine import CatalogIndex, RequirementEngine, credit_overrides_for, engine_for
+from planning.engine import (
+    CatalogIndex,
+    RequirementEngine,
+    credit_overrides_for,
+    engine_for,
+)
 from planning.generator import GenerationRequest, generate_plan
 from planning.models import ConfirmationToken, Plan, PlanCourse, PlanEvent
 from planning.validator import BoardState, apply_ops_to_state, validate_board

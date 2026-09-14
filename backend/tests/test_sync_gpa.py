@@ -6,7 +6,6 @@ plumbing testing, not the house rule's prohibited case."""
 from __future__ import annotations
 
 import pytest
-
 from django.core.management import call_command
 
 from catalog.models import GradeDistribution

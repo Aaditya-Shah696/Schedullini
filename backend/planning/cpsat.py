@@ -27,7 +27,7 @@ from ortools.sat.python import cp_model  # ImportError caught by caller
 SOLVE_TIMEOUT_SECONDS = 20.0
 
 
-def solve(engine: "RequirementEngine", req: "GenerationRequest", selected: list[str]) -> dict:
+def solve(engine: RequirementEngine, req: GenerationRequest, selected: list[str]) -> dict:
     catalog = engine.catalog
     terms = terms_between(req.start_term, req.grad_term, include_summer=req.include_summer)
     if not terms or not selected:

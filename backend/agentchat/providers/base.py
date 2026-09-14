@@ -28,8 +28,9 @@ import re
 import time
 import types as _pytypes
 import typing
+from collections.abc import Callable
 from dataclasses import dataclass
-from typing import Any, Callable, Optional, Protocol, runtime_checkable
+from typing import Any, Protocol, runtime_checkable
 
 log = logging.getLogger(__name__)
 
@@ -48,13 +49,13 @@ class ProviderAPIError(Exception):
 
 
 def retry_transient(
-    call: "Callable[[], Any]",
-    is_retryable: "Callable[[Exception], bool]",
+    call: Callable[[], Any],
+    is_retryable: Callable[[Exception], bool],
     *,
     attempts: int = 5,
     base_delay: float = 5.0,
     max_delay: float = 30.0,
-    can_retry: "Callable[[], bool]" = lambda: True,
+    can_retry: Callable[[], bool] = lambda: True,
 ) -> Any:
     """Run `call()` with exponential backoff + jitter on transient failures:
     429 rate limits and transient 5xx (500/502/503/504). A persistent
@@ -63,7 +64,7 @@ def retry_transient(
     for attempt in range(attempts):
         try:
             return call()
-        except Exception as e:  # noqa: BLE001 - re-raised unless it's retryable
+        except Exception as e:
             if attempt == attempts - 1 or not is_retryable(e) or not can_retry():
                 raise
             delay = min(max_delay, base_delay * (2 ** attempt)) + random.uniform(0, 1.5)
@@ -193,7 +194,7 @@ class Usage:
     cache_write: int = 0
 
 
-def cost_millicents(provider: "Provider", model: str, usage: "Usage") -> int:
+def cost_millicents(provider: Provider, model: str, usage: Usage) -> int:
     """Shared cost formula, in millicents (1/1000 cent). `input_tokens`/
     `cache_read` must be non-overlapping buckets (each adapter's Usage
     mapping is responsible for that)."""
@@ -260,7 +261,7 @@ def _json_schema_for(annotation: Any) -> dict:
         return {"type": "number"}
     if annotation is dict or origin is dict:
         return {"type": "object"}
-    if annotation is list or origin in (list, typing.List):
+    if annotation is list or origin in (list, list):
         item = args[0] if args else Any
         item = _unwrap_optional(item)
         if item is dict or typing.get_origin(item) is dict:
@@ -293,7 +294,7 @@ def _parse_docstring(doc: str | None, param_names: list[str]) -> tuple[str, dict
     if len(parts) > 1:
         body = _SECTION_SPLIT.split(parts[1])[0]
         names = set(param_names)
-        current: Optional[str] = None
+        current: str | None = None
         for raw in body.split("\n"):
             line = raw.strip()
             if not line:
@@ -316,7 +317,7 @@ def tool(fn: Callable[..., str]) -> ToolSpec:
     """
     try:
         hints = typing.get_type_hints(fn)
-    except Exception:  # pragma: no cover - defensive; fall back to raw annotations
+    except Exception:  # noqa: BLE001 - pragma: no cover - defensive; fall back to raw annotations
         hints = getattr(fn, "__annotations__", {})
     sig = inspect.signature(fn)
     param_names = [p for p in sig.parameters if p != "self"]

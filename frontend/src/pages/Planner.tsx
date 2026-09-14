@@ -8,6 +8,7 @@ import generatePDF from "react-to-pdf";
 import styled from "styled-components";
 
 import ToggleSwitch from "../components/ToggleSwitch";
+import DevUserSwitcher from "../components/DevUserSwitcher";
 import Board from "../components/board/Board";
 import ChatPane from "../components/chat/ChatPane";
 import RequirementsSidebar from "../components/sidebar/RequirementsSidebar";
@@ -79,6 +80,7 @@ export default function Planner() {
           </MobileTab>
         </MobileTabs>
         <Account>
+          <DevUserSwitcher />
           <span>{email}</span>
           <SignOut onClick={() => void signOut()}>Sign out</SignOut>
         </Account>

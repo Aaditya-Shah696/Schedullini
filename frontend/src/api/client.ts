@@ -1,6 +1,6 @@
 // Fetch wrapper: attaches auth headers, raises typed ApiError on non-2xx.
 
-import { DEV_USER_ID, getAccessToken } from "../auth/supabase";
+import { devUserId, getAccessToken } from "../auth/supabase";
 
 export class ApiError extends Error {
   constructor(
@@ -17,7 +17,7 @@ export async function authHeaders(): Promise<Record<string, string>> {
   const headers: Record<string, string> = { "Content-Type": "application/json" };
   const token = await getAccessToken();
   if (token) headers.Authorization = `Bearer ${token}`;
-  else if (DEV_USER_ID) headers["X-Dev-User-Id"] = DEV_USER_ID;
+  else if (devUserId.get()) headers["X-Dev-User-Id"] = devUserId.get()!;
   return headers;
 }
 

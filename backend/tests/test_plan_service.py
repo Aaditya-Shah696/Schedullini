@@ -1,6 +1,11 @@
 import pytest
 
-from core.exceptions import ConfirmationRequired, HardViolation, NotFound, VersionConflict
+from core.exceptions import (
+    ConfirmationRequired,
+    HardViolation,
+    NotFound,
+    VersionConflict,
+)
 from core.ops import parse_ops
 from planning import services
 from planning.models import PlanEvent

@@ -26,7 +26,7 @@ def healthz(request):
         probe = "healthz-probe"
         cache.set(probe, "1", timeout=5)
         checks["cache"] = "ok" if cache.get(probe) == "1" else "error: read-after-write mismatch"
-    except Exception as e:  # cache backends raise a mix of exception types
+    except Exception as e:  # noqa: BLE001 - cache backends raise a mix of exception types
         checks["cache"] = f"error: {e}"
 
     healthy = all(v == "ok" for v in checks.values())

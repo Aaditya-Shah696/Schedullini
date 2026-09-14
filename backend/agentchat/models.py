@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import uuid
+from typing import ClassVar
 
 from django.db import models
 
@@ -29,7 +30,9 @@ class ChatThread(models.Model):
     updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
-        ordering = ["-updated_at"]
+        # List, not tuple: `ordering`'s container type is part of Django's
+        # migration state, and a tuple here would spuriously flag a migration.
+        ordering: ClassVar[list[str]] = ["-updated_at"]
 
 
 class ChatMessage(models.Model):
@@ -40,7 +43,7 @@ class ChatMessage(models.Model):
     human-facing extraction for the transcript UI.
     """
 
-    ROLES = [("user", "user"), ("assistant", "assistant")]
+    ROLES = (("user", "user"), ("assistant", "assistant"))
 
     thread = models.ForeignKey(ChatThread, on_delete=models.CASCADE, related_name="messages")
     role = models.CharField(max_length=12, choices=ROLES)
@@ -51,4 +54,4 @@ class ChatMessage(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
-        ordering = ["id"]
+        ordering: ClassVar[list[str]] = ["id"]

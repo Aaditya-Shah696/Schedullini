@@ -12,9 +12,8 @@ from __future__ import annotations
 import re
 import time
 import uuid
+from collections.abc import Callable
 from dataclasses import dataclass, field
-from typing import Callable, Optional
-
 
 from accounts.models import CompletedCourse, DailyUsage, Profile
 from agentchat.models import ChatThread
@@ -100,7 +99,7 @@ class ScenarioRun:
         return [d.get("tool", "") for d in self.all_events("tool_start")]
 
 
-AssertFn = Callable[[ScenarioRun], Optional[str]]  # None = pass, str = failure detail
+AssertFn = Callable[[ScenarioRun], str | None]  # None = pass, str = failure detail
 
 
 @dataclass
@@ -134,14 +133,14 @@ def _seed_user(scenario: Scenario) -> Profile:
     major = Major.objects.filter(slug="computer-science").first() or Major.objects.first()
     if major is None:
         raise RuntimeError("catalog is empty — seed it before running evals")
-    defaults = dict(
-        email=f"eval-{scenario.id}@schedullini.local",
-        major=major,
-        catalog_year="2024",
-        start_term="Fall 2026",
-        grad_term="Spring 2030",
-        max_credits=17,
-    )
+    defaults = {
+        "email": f"eval-{scenario.id}@schedullini.local",
+        "major": major,
+        "catalog_year": "2024",
+        "start_term": "Fall 2026",
+        "grad_term": "Spring 2030",
+        "max_credits": 17,
+    }
     defaults.update(scenario.profile)
     profile = Profile.objects.create(user_id=uuid.uuid4(), **defaults)
     for code, term in scenario.completed:
@@ -205,7 +204,7 @@ def run_scenario(scenario: Scenario, model: str) -> ScenarioOutcome:
             for check in scenario.checks:
                 try:
                     verdict = check(run)
-                except Exception as e:  # an assertion helper crashing is a failure, loudly
+                except Exception as e:  # noqa: BLE001 - an assertion helper crashing is a failure, loudly
                     verdict = f"check {getattr(check, '__name__', check)} crashed: {e!r}"
                 if verdict:
                     failures.append(verdict)

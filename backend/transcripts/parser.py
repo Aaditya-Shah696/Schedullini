@@ -97,8 +97,8 @@ def structure_with_llm(text: str, user_id: str) -> dict:
         data = json.loads(raw)
         terms = data.get("terms", {})
         if not isinstance(terms, dict):
-            raise ValueError("terms is not an object")
-    except (json.JSONDecodeError, ValueError) as e:
+            raise TypeError("terms is not an object")
+    except (json.JSONDecodeError, ValueError, TypeError) as e:
         raise MalformedInput(f"LLM structuring returned unusable output: {e}") from e
     cleaned: dict[str, list[str]] = {}
     for term, codes in terms.items():
@@ -123,7 +123,7 @@ def build_draft(pdf_path: str, user_id: str) -> dict:
     if needs_llm:
         try:
             draft = structure_with_llm(text, user_id)
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001 - any provider/parsing failure falls back to the regex draft
             warnings.append(f"LLM structuring unavailable ({e}); regex draft may be incomplete")
 
     known = set(

@@ -45,13 +45,13 @@ def test_valid_yaml_parses():
 )
 def test_schema_rejects(mutation, needle):
     bad = VALID_YAML.replace(mutation, needle)
-    with pytest.raises(Exception):
+    with pytest.raises(ValueError):  # ValueError or pydantic's ValidationError (a ValueError subclass)
         parse_yaml(bad)
 
 
 def test_duplicate_keys_rejected():
     bad = VALID_YAML.replace("key: notes", "key: core")
-    with pytest.raises(Exception):
+    with pytest.raises(ValueError):  # ValueError or pydantic's ValidationError (a ValueError subclass)
         parse_yaml(bad)
 
 

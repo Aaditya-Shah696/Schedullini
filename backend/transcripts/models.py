@@ -17,12 +17,12 @@ class Transcript(models.Model):
     instructions.
     """
 
-    STATUSES = [
+    STATUSES = (
         ("uploaded", "uploaded"),
         ("parsed", "parsed"),
         ("confirmed", "confirmed"),
         ("failed", "failed"),
-    ]
+    )
 
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     user_id = models.UUIDField(db_index=True)

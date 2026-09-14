@@ -11,20 +11,26 @@ import functools
 import json
 import logging
 import time
-from typing import Callable, Type, TypeVar
+from collections.abc import Callable
+from typing import TypeVar
 
 from django.conf import settings
 from django.core.cache import cache
 from django.http import HttpRequest, JsonResponse
 from pydantic import BaseModel, ValidationError
 
-from core.exceptions import MalformedInput, NotAuthenticated, RateLimited, SchedulliniError
+from core.exceptions import (
+    MalformedInput,
+    NotAuthenticated,
+    RateLimited,
+    SchedulliniError,
+)
 
 log = logging.getLogger(__name__)
 M = TypeVar("M", bound=BaseModel)
 
 
-def parse_body(request: HttpRequest, model: Type[M]) -> M:
+def parse_body(request: HttpRequest, model: type[M]) -> M:
     try:
         raw = json.loads(request.body or b"{}")
     except json.JSONDecodeError as e:

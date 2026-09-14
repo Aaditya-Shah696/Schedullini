@@ -57,6 +57,7 @@ def run_with_env(overrides: dict[str, str]) -> subprocess.CompletedProcess:
         capture_output=True,
         text=True,
         timeout=30,
+        check=False,  # callers assert on returncode themselves, including expected non-zero exits
     )
 
 

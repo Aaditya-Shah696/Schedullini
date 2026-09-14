@@ -13,7 +13,11 @@ import json
 
 import pytest
 
-from agentchat.runner import _cancelled_tool_results, _extract_text, _strip_cache_control
+from agentchat.runner import (
+    _cancelled_tool_results,
+    _extract_text,
+    _strip_cache_control,
+)
 from agentchat.tools import (
     ToolContext,
     apply_edits,
@@ -137,7 +141,7 @@ def test_find_courses_for_requirement(tool_ctx):
 
 
 def test_find_courses_for_requirement_distinguishes_complete_from_unknown(tool_ctx, student):
-    profile, plan = student
+    profile, _plan = student
     from accounts.models import CompletedCourse
 
     CompletedCourse.objects.create(profile=profile, code="PHIL 101", term="Fall 2026", source="manual")
@@ -154,7 +158,7 @@ def test_find_courses_for_requirement_prereq_filter_counts_planned_courses(tool_
     completed-only."""
     from planning.models import PlanCourse
 
-    profile, plan = student
+    _profile, plan = student
     PlanCourse.objects.create(plan=plan, code="CS 225", term="Fall 2026", position=0)  # planned, not completed
 
     result = call(find_courses_for_requirement, requirement="tech_electives", only_prereqs_met=True)
@@ -187,7 +191,7 @@ def test_validate_plan_hypothetical_does_not_mutate(tool_ctx, student):
 
 
 def test_apply_edits_applies_and_emits_patch(tool_ctx, student):
-    ctx, events = tool_ctx
+    _ctx, events = tool_ctx
     result = call(apply_edits, ops=[{"op": "add", "code": "CS 128", "term": "Fall 2026"}])
     assert result["applied"] and result["plan_version"] == 1
     patches = [d for (t, d) in events if t == "plan_patch"]
@@ -207,7 +211,7 @@ def test_plan_patch_ops_carry_card_data(tool_ctx, student):
     destination card) don't need it."""
     from planning import services
 
-    ctx, events = tool_ctx
+    ctx, _events = tool_ctx
     call(apply_edits, ops=[{"op": "add", "code": "CS 128", "term": "Fall 2026"}])
     result = call(
         apply_edits,
@@ -230,7 +234,7 @@ def test_plan_patch_ops_carry_card_data(tool_ctx, student):
 
 
 def test_apply_edits_hard_violation_reports_no_patch(tool_ctx):
-    ctx, events = tool_ctx
+    _ctx, events = tool_ctx
     result = call(apply_edits, ops=[{"op": "add", "code": "XX 999", "term": "Fall 2026"}])
     assert result["error"] == "hard_violation"
     assert result["violations"][0]["type"] == "unknown_course"
@@ -240,7 +244,7 @@ def test_apply_edits_hard_violation_reports_no_patch(tool_ctx):
 def test_apply_edits_confirm_token_never_reaches_model(tool_ctx):
     """Regression: the UI event carries the confirm token; the model-visible
     tool result must not."""
-    ctx, events = tool_ctx
+    _ctx, events = tool_ctx
     big = [{"op": "add", "code": c, "term": "Fall 2026"} for c in ("CS 128", "CS 173", "RHET 105")]
     result = call(apply_edits, ops=big)
 
@@ -257,7 +261,7 @@ def test_apply_edits_confirm_token_never_reaches_model(tool_ctx):
 
 
 def test_generate_plan_empty_board_applies(tool_ctx):
-    ctx, events = tool_ctx
+    _ctx, events = tool_ctx
     result = call(generate_plan)
     assert result["applied"] is True
     assert result["engine"] in ("cpsat", "greedy")
@@ -265,7 +269,7 @@ def test_generate_plan_empty_board_applies(tool_ctx):
 
 
 def test_generate_plan_confirm_token_never_reaches_model(tool_ctx):
-    ctx, events = tool_ctx
+    _ctx, events = tool_ctx
     call(apply_edits, ops=[{"op": "add", "code": "CS 128", "term": "Fall 2026"}])  # non-empty board
     result = call(generate_plan)
     assert result["requires_confirmation"] is True
@@ -327,7 +331,7 @@ def test_remember_preference_rejects_markup(tool_ctx, student):
 
 
 def test_highlight_courses_emits_and_normalizes(tool_ctx):
-    ctx, events = tool_ctx
+    _ctx, events = tool_ctx
     result = call(highlight_courses, codes=["cs 225", "CS  341"], style="bogus", note="x" * 300)
     assert result["highlighted"] == ["CS 225", "CS 341"]
     highlights = [d for (t, d) in events if t == "highlight"]
@@ -376,7 +380,7 @@ def test_extract_text_joins_text_blocks():
 def test_check_daily_budget_projected_catches_mid_turn_overage(student, settings):
     """`projected` lets a mid-turn check catch a single turn's own
     tokens-so-far, not just already-persisted usage."""
-    from datetime import date
+    from django.utils import timezone
 
     from accounts.models import DailyUsage
     from accounts.services import check_daily_budget
@@ -384,7 +388,7 @@ def test_check_daily_budget_projected_catches_mid_turn_overage(student, settings
 
     profile, _ = student
     settings.DAILY_TOKEN_BUDGET = 1000
-    DailyUsage.objects.create(user_id=profile.user_id, date=date.today(), tokens_in=400, tokens_out=400)
+    DailyUsage.objects.create(user_id=profile.user_id, date=timezone.localdate(), tokens_in=400, tokens_out=400)
 
     check_daily_budget(str(profile.user_id))  # 800 used, under budget with no projection
     check_daily_budget(str(profile.user_id), projected=150)  # 950, still under

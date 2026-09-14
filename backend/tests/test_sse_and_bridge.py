@@ -121,7 +121,9 @@ def test_agent_runner_error_handlers_skip_emit_on_a_closed_bridge():
     class ClosedBridge:
         closed = True
         cancelled = False
-        calls = []
+
+        def __init__(self):
+            self.calls = []
 
         def emit_type(self, type, data):
             self.calls.append((type, data))
@@ -301,7 +303,11 @@ def test_history_carries_single_context_block(db):
     import uuid
 
     from agentchat.models import ChatMessage, ChatThread
-    from agentchat.providers.base import strip_cache_control, strip_context_blocks, text_block
+    from agentchat.providers.base import (
+        strip_cache_control,
+        strip_context_blocks,
+        text_block,
+    )
 
     thread = ChatThread.objects.create(user_id=uuid.uuid4())
     for i in range(3):
