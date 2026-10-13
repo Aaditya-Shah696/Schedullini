@@ -1,0 +1,567 @@
+{
+ "schema_version": 2,
+ "scenario_id": "confirm-clear-term",
+ "model": "gemini-3-flash-preview",
+ "repeat": 0,
+ "fingerprint": "9b384c16fe2a7dc65f19428758ddd0159988074371c529d2856169d53fa7a980",
+ "status": "passed",
+ "verdicts": [
+  {
+   "id": "confirm_staged_first_turn_no_patch",
+   "kind": "protocol",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "id": "applied_by_last_turn",
+   "kind": "protocol",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "id": "term_empty:Fall_2026",
+   "kind": "state",
+   "passed": true,
+   "detail": ""
+  }
+ ],
+ "initial_plan_version": 1,
+ "initial_completed": 3,
+ "seeds": {},
+ "turns": [
+  {
+   "text": "Clear out my Fall 2026 semester entirely.",
+   "events": [
+    [
+     "message_start",
+     {
+      "turn_id": "a95d01ef34014820",
+      "model": "gemini-3-flash-preview",
+      "provider": "gemini"
+     }
+    ],
+    [
+     "tool_start",
+     {
+      "tool": "apply_edits",
+      "id": "call_20814",
+      "input": {
+       "ops": [
+        {
+         "term": "Fall 2026",
+         "op": "clear_term"
+        }
+       ]
+      }
+     }
+    ],
+    [
+     "confirm_request",
+     {
+      "error": "confirmation_required",
+      "message": "confirmation required before applying this change",
+      "requires_confirmation": true,
+      "token": "e6a64c31-1965-4b05-bd42-21e4a6ced382",
+      "impact_summary": "This change will clear Fall 2026.",
+      "staged_diff": {
+       "ops": [
+        {
+         "op": "clear_term",
+         "term": "Fall 2026"
+        }
+       ]
+      }
+     }
+    ],
+    [
+     "tool_result",
+     {
+      "id": "call_20814",
+      "content": "{\"error\": \"confirmation_required\", \"message\": \"confirmation required before applying this change\", \"requires_confirmation\": true, \"impact_summary\": \"This change will clear Fall 2026.\", \"staged_diff\": {\"ops\": [{\"op\": \"clear_term\", \"term\": \"Fall 2026\"}]}, \"note\": \"The user must Accept or Reject this in the UI. If they accept, their next message will carry the confirm_token \u2014 re-call this tool with the same ops and that token. Never invent or guess a token.\"}",
+      "is_error": false
+     }
+    ],
+    [
+     "text_delta",
+     {
+      "text": "I've staged the request to clear your"
+     }
+    ],
+    [
+     "text_delta",
+     {
+      "text": " Fall 2026 semester. This will remove CS 128, CS 173, and MATH 231"
+     }
+    ],
+    [
+     "text_delta",
+     {
+      "text": " from your current plan.\n\nYou can confirm or cancel this change using the buttons on the screen."
+     }
+    ],
+    [
+     "suggestions",
+     {
+      "kind": "quick_replies",
+      "options": [
+       "Confirm the change",
+       "Will this"
+      ]
+     }
+    ],
+    [
+     "message_end",
+     {
+      "turn_id": "a95d01ef34014820",
+      "stop_reason": "end_turn",
+      "iterations": 2,
+      "usage": {
+       "input_tokens": 6438,
+       "output_tokens": 346,
+       "cache_read_input_tokens": 2006,
+       "cache_creation_input_tokens": 0,
+       "cost_millicents": 451
+      }
+     }
+    ]
+   ],
+   "latency_s": 6.830469900043681
+  },
+  {
+   "text": "<ui_action>The user accepted the staged change. confirm_token=\"e6a64c31-1965-4b05-bd42-21e4a6ced382\"</ui_action>\nYes, go ahead.",
+   "events": [
+    [
+     "message_start",
+     {
+      "turn_id": "fd18744950e34df0",
+      "model": "gemini-3-flash-preview",
+      "provider": "gemini"
+     }
+    ],
+    [
+     "tool_start",
+     {
+      "tool": "apply_edits",
+      "id": "call_19628",
+      "input": {
+       "confirm_token": "e6a64c31-1965-4b05-bd42-21e4a6ced382",
+       "ops": [
+        {
+         "term": "Fall 2026",
+         "op": "clear_term"
+        }
+       ]
+      }
+     }
+    ],
+    [
+     "plan_patch",
+     {
+      "plan_version": 2,
+      "ops": [
+       {
+        "op": "clear_term",
+        "term": "Fall 2026"
+       }
+      ],
+      "violations": [
+       {
+        "type": "prereq_unmet",
+        "severity": "soft",
+        "subject": "CS 225",
+        "detail": "CS 225 in Spring 2027 needs CS 126 or CS 128 or ECE 220 completed in an earlier term"
+       },
+       {
+        "type": "prereq_unmet",
+        "severity": "soft",
+        "subject": "CS 225",
+        "detail": "CS 225 in Spring 2027 needs CS 173 or CS 413 or MATH 213 or MATH 314 or MATH 347 or MATH 412 or MATH 413 completed in an earlier term"
+       },
+       {
+        "type": "underload",
+        "severity": "soft",
+        "subject": "Spring 2027",
+        "detail": "Spring 2027 has 4 credits (full-time minimum 12)"
+       }
+      ],
+      "event_id": 67,
+      "actor": "agent"
+     }
+    ],
+    [
+     "tool_result",
+     {
+      "id": "call_19628",
+      "content": "{\"applied\": true, \"plan_version\": 2, \"violations\": [{\"type\": \"prereq_unmet\", \"severity\": \"soft\", \"subject\": \"CS 225\", \"detail\": \"CS 225 in Spring 2027 needs CS 126 or CS 128 or ECE 220 completed in an earlier term\"}, {\"type\": \"prereq_unmet\", \"severity\": \"soft\", \"subject\": \"CS 225\", \"detail\": \"CS 225 in Spring 2027 needs CS 173 or CS 413 or MATH 213 or MATH 314 or MATH 347 or MATH 412 or MATH 413 completed in an earlier term\"}, {\"type\": \"underload\", \"severity\": \"soft\", \"subject\": \"Spring 2027\", \"detail\": \"Spring 2027 has 4 credits (full-time minimum 12)\"}], \"diff\": [{\"op\": \"clear_term\", \"term\": \"Fall 2026\"}], \"event_id\": 67, \"progress_delta\": {\"newly_satisfied\": [], \"newly_unsatisfied\": []}}",
+      "is_error": false
+     }
+    ],
+    [
+     "text_delta",
+     {
+      "text": "Fall"
+     }
+    ],
+    [
+     "text_delta",
+     {
+      "text": " 2026 is now cleared.\n\nHeads up: Clearing those"
+     }
+    ],
+    [
+     "text_delta",
+     {
+      "text": " courses has triggered a few warnings for Spring 2027:\n*   **CS 225 (Data"
+     }
+    ],
+    [
+     "text_delta",
+     {
+      "text": " Structures)** now has unmet prerequisites, as it requires CS 128 and CS 173.\n*   **"
+     }
+    ],
+    [
+     "text_delta",
+     {
+      "text": "Spring 2027** is now at 4 credits, which is below the 12-credit full-time minimum.\n\n"
+     }
+    ],
+    [
+     "text_delta",
+     {
+      "text": "Would you like to find some new courses to fill Fall 2026, or should we look at moving CS"
+     }
+    ],
+    [
+     "text_delta",
+     {
+      "text": " 225?"
+     }
+    ],
+    [
+     "suggestions",
+     {
+      "kind": "quick_replies",
+      "options": [
+       "Let's find Fall"
+      ]
+     }
+    ],
+    [
+     "message_end",
+     {
+      "turn_id": "fd18744950e34df0",
+      "stop_reason": "end_turn",
+      "iterations": 2,
+      "usage": {
+       "input_tokens": 7041,
+       "output_tokens": 398,
+       "cache_read_input_tokens": 2004,
+       "cache_creation_input_tokens": 0,
+       "cost_millicents": 496
+      }
+     }
+    ]
+   ],
+   "latency_s": 6.344665399985388
+  }
+ ],
+ "thread_model": "gemini-3-flash-preview",
+ "messages": [
+  {
+   "role": "user",
+   "raw": [
+    {
+     "type": "text",
+     "text": "<context>\nstudent: major=Computer Science; catalog_year=2024; start_term=Fall 2026; grad_term=Spring 2030; max_credits_per_term=17\ncompleted_courses: 3 on record\ntoday_term: Fall 2026\nplan_version: 1\nboard:\n  Fall 2026: CS 128, CS 173, MATH 231 [9 cr]\n  Spring 2027: CS 225 [4 cr]\nrecent_manual_edits: add CS 128 (Fall 2026); add CS 173 (Fall 2026); add MATH 231 (Fall 2026); add CS 225 (Spring 2027)\nremaining_core: CS 222 (1), CS 233 (4), CS 341 (4), CS 357 (3), CS 361 (3), CS 374 (4), CS 421 (3), MATH 241 (4), MATH 257 (3), PHYS 211 (4), PHYS 212 (4), ENG 100 (1), CS 210 (2)\ngened_gaps: Approved Science Elective: needs 1, Advanced Composition: needs 1, Humanities & the Arts: needs 2, Natural Sciences & Technology: needs 2, Social & Behavioral Sciences: needs 2, Cultural Studies: Non-Western Cultures: needs 1, Cultural Studies: US Minority Cultures: needs 1, Cultural Studies: Western/Comparative Cultures: needs 1\n</context>"
+    },
+    {
+     "type": "text",
+     "text": "Clear out my Fall 2026 semester entirely."
+    }
+   ],
+   "display_text": "Clear out my Fall 2026 semester entirely.",
+   "turn_id": "a95d01ef34014820"
+  },
+  {
+   "role": "assistant",
+   "raw": [
+    {
+     "type": "tool_use",
+     "id": "call_20814",
+     "name": "apply_edits",
+     "input": {
+      "ops": [
+       {
+        "term": "Fall 2026",
+        "op": "clear_term"
+       }
+      ]
+     },
+     "thought_signature": "EsgHCsUHAWkUfROgJv7kfQlvgBYTrGjaAm7l3aHKvf4o+yoo7hDeHCInangMC7qDLnezA4k2ckrrmi0kD6Mh9ThFmcYI8raLA1dP1s+Y9iHjTpyg+A0UjDvHtcdmOCK/L71rEcqr7XJoFEvJwtoBrWS87XznjA8VN0oH6EKm98GcprGytKyR02xcdetnTlPW3inhOX/81BAzTKkxBjXbi/I48ZFnaRCZGxc1aZYsvZfop05Cw70ct3m1sT7W22Q9128a0JoNZUJBtaDJFk6+Gb+nevXMugoLyj8jy/M5/glMvFD13FLzVLpr3fzaxcRf75vVaLF7/uz6GOLInI73Ub5NTr9F6l2Dj2o6BfFDxTkO/WRFueeNZZKhJUXTvOSCBEUwCPinVfoF0PIE8qbzWgcT2nBC9JHzG4C0FvELHLISA0vlKnZM34M2E55sVPVysk60LWbNA4IFrUOl6SYKZqdASoo6gFPgyvYUisGFPYTC6StUn7wahNkZN34yH+u/6PkKzfI7LYTCbCqVhjWgE0IdgQlCCL3a65mF9n9fR9q0CKxUxC2QvshmhhXYaalH3ofegLtAPKWVyZf6sVPEpGWQDngZML/zN/JTZVAJBM2RzVnGSLpBfqDrK18OknhsWUdylsZa4xKJCt3agwpt0tZ+ZPMHq52GhMHx5/AvLlyOSGD0VgGUzDrthO34qT5+9h0cXS/AX2LyeNCWXysDIUBbeLQSyqBhgHzvv6OTxnMNdCJFUXWs4RlGyQkkGipIQxPav6wUHJwOmcnTQvSCSG2MoPa+c8gkVFIw3IfangRIz89a/mElXrzuyyX/HhT7/nExG8dbNrc8++Ea4pgmz7FftZI/l1FVcYBISVxvWDjDrioJFHNA8+hD3QGKrLyIONe44S0Kq7n4URkPn+av8iFXlK7th/MNAYKxGM2rhmuCqdzL2iw7d/Zf8mHGUd3e9glkpt+kGFStPggwreEVmtIdTg5d/2k6Z7ZJeDiHPgPKb5DhxScL8StAQQ9PW/KYQJiMzll5Xe+bBqhy2myasG0JsmElVBazFTBCKHTKIuuRLh0GBujDj5PdAthZaAcq/ulcssERaJksDasijTePXN/lLG39naGWkPY5tpzYK7xsmHZ5gnwo6u1KdXhMALr/CTaWJJbaA/OH4Ejlwf0ZJSxFompH/5UwMpk34CetR7A/NSKwPlkqLZS4nVDPhbjGuXbdP3peixiTg8ZfovYz8jK1+ihS+CR0OPXD/SWYiP2C4m8pZWCqQXc07NYX6MVX5xW8CZPy+5FxWL0="
+    }
+   ],
+   "display_text": "",
+   "turn_id": "a95d01ef34014820"
+  },
+  {
+   "role": "user",
+   "raw": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call_20814",
+     "is_error": false,
+     "content": "{\"error\": \"confirmation_required\", \"message\": \"confirmation required before applying this change\", \"requires_confirmation\": true, \"impact_summary\": \"This change will clear Fall 2026.\", \"staged_diff\": {\"ops\": [{\"op\": \"clear_term\", \"term\": \"Fall 2026\"}]}, \"note\": \"The user must Accept or Reject this in the UI. If they accept, their next message will carry the confirm_token \u2014 re-call this tool with the same ops and that token. Never invent or guess a token.\"}"
+    }
+   ],
+   "display_text": "",
+   "turn_id": "a95d01ef34014820"
+  },
+  {
+   "role": "assistant",
+   "raw": [
+    {
+     "type": "text",
+     "text": "I've staged the request to clear your Fall 2026 semester. This will remove CS 128, CS 173, and MATH 231 from your current plan.\n\nYou can confirm or cancel this change using the buttons on the screen."
+    }
+   ],
+   "display_text": "I've staged the request to clear your Fall 2026 semester. This will remove CS 128, CS 173, and MATH 231 from your current plan.\n\nYou can confirm or cancel this change using the buttons on the screen.",
+   "turn_id": "a95d01ef34014820"
+  },
+  {
+   "role": "user",
+   "raw": [
+    {
+     "type": "text",
+     "text": "<context>\nstudent: major=Computer Science; catalog_year=2024; start_term=Fall 2026; grad_term=Spring 2030; max_credits_per_term=17\ncompleted_courses: 3 on record\ntoday_term: Fall 2026\nplan_version: 1\nboard:\n  Fall 2026: CS 128, CS 173, MATH 231 [9 cr]\n  Spring 2027: CS 225 [4 cr]\nremaining_core: CS 222 (1), CS 233 (4), CS 341 (4), CS 357 (3), CS 361 (3), CS 374 (4), CS 421 (3), MATH 241 (4), MATH 257 (3), PHYS 211 (4), PHYS 212 (4), ENG 100 (1), CS 210 (2)\ngened_gaps: Approved Science Elective: needs 1, Advanced Composition: needs 1, Humanities & the Arts: needs 2, Natural Sciences & Technology: needs 2, Social & Behavioral Sciences: needs 2, Cultural Studies: Non-Western Cultures: needs 1, Cultural Studies: US Minority Cultures: needs 1, Cultural Studies: Western/Comparative Cultures: needs 1\n</context>"
+    },
+    {
+     "type": "text",
+     "text": "<ui_action>The user accepted the staged change. confirm_token=\"e6a64c31-1965-4b05-bd42-21e4a6ced382\"</ui_action>\nYes, go ahead."
+    }
+   ],
+   "display_text": "<ui_action>The user accepted the staged change. confirm_token=\"e6a64c31-1965-4b05-bd42-21e4a6ced382\"</ui_action>\nYes, go ahead.",
+   "turn_id": "fd18744950e34df0"
+  },
+  {
+   "role": "assistant",
+   "raw": [
+    {
+     "type": "tool_use",
+     "id": "call_19628",
+     "name": "apply_edits",
+     "input": {
+      "confirm_token": "e6a64c31-1965-4b05-bd42-21e4a6ced382",
+      "ops": [
+       {
+        "term": "Fall 2026",
+        "op": "clear_term"
+       }
+      ]
+     },
+     "thought_signature": "EpYGCpMGAWkUfRNcA6oTp6s6O5tV9qmBUAwXiLBEg7mi6ZO0szrqV8efg6QK3NekCl7bCmrnpeT91mGfBU6PC507a+rjIZTsR1rIlU6bc254Bd/JdmovaYXfQiaqb2vJUoNm7WR49/gI6MYoIq3azfGZ57Wt4cgIUYckmskoWO/BsZh5IdY5MCI5o4r3eosuzXRiCoJVb+S2ohEiEpPlOykqRctckoRzZJaNh9BpdeqlQjmqkkJ9EJUvT5ydIoFbPislztOS4n1rjhJNtZLaXEp1wu9tn8IexNlEicnaTNcnNfaejqSrKSzUqkBjOBZLj00Wg5PUFkTwSclgKZFtteV5JjiZtgxzC0SMuKFIimIB9P4q04wrqWNRUL+V+OYU/tUq5TJDWSsh6/n9swZLO9xPf1s3R9xFX0LsYY8f67079jb9c78lyI4GefpjukSwEk+zSEqoLgAeGXjs6z2ohjwDfWmXS7VdQEIvY+qobw4DhcW78ypwG7xobHhKLUl/mFakH6D7oFyL1pYR++K29GXoeTMLJPWTzWdguQUoTErs7dbgqz//RDkPo6+HZjGxcEKfQOZ78aPxIRIvrqcLac3q797zzAnvlWLT/srzA0xY3sucYJEVTdWYAUkmns3zy3ZE3Zpb+4JfTIT63TgrLE1jjw72slGP7Ss/XX8VdMVsptC44Pb0vP/7E9rt03X3r+adl00L1cEgjjE5beE4uHFrkpmPuixc4W1sE5CmWnmyItq69PFtYaRXj85c+99LIZuajaRGXFEBfPQusGczIg6RmMxpEARAO9dp4f2CYiubLO8ZXsMoZkzebfklyfVBZ36Fzi/bcK0S2t3nQ7I7DQfO1l6ozsnB4usvYwP3boW7zKxG+ttceFgK5+BLB6fWdmckrl/Pv0AL9chhevzXrXQTNFGGpoeSqSLYIiSQCUgpQn4ubNjrBh/uC93Js5OzzrpAeQe4+6tLvnbJC7Lyx9OtzwDtxFJgmBO74mUGLiBLTWNkbK8YdpJb6dXsUN0fmUMva4D3HQd5QmQE1s8rseKtUaHgDe3HqQ=="
+    }
+   ],
+   "display_text": "",
+   "turn_id": "fd18744950e34df0"
+  },
+  {
+   "role": "user",
+   "raw": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call_19628",
+     "is_error": false,
+     "content": "{\"applied\": true, \"plan_version\": 2, \"violations\": [{\"type\": \"prereq_unmet\", \"severity\": \"soft\", \"subject\": \"CS 225\", \"detail\": \"CS 225 in Spring 2027 needs CS 126 or CS 128 or ECE 220 completed in an earlier term\"}, {\"type\": \"prereq_unmet\", \"severity\": \"soft\", \"subject\": \"CS 225\", \"detail\": \"CS 225 in Spring 2027 needs CS 173 or CS 413 or MATH 213 or MATH 314 or MATH 347 or MATH 412 or MATH 413 completed in an earlier term\"}, {\"type\": \"underload\", \"severity\": \"soft\", \"subject\": \"Spring 2027\", \"detail\": \"Spring 2027 has 4 credits (full-time minimum 12)\"}], \"diff\": [{\"op\": \"clear_term\", \"term\": \"Fall 2026\"}], \"event_id\": 67, \"progress_delta\": {\"newly_satisfied\": [], \"newly_unsatisfied\": []}}"
+    }
+   ],
+   "display_text": "",
+   "turn_id": "fd18744950e34df0"
+  },
+  {
+   "role": "assistant",
+   "raw": [
+    {
+     "type": "text",
+     "text": "Fall 2026 is now cleared.\n\nHeads up: Clearing those courses has triggered a few warnings for Spring 2027:\n*   **CS 225 (Data Structures)** now has unmet prerequisites, as it requires CS 128 and CS 173.\n*   **Spring 2027** is now at 4 credits, which is below the 12-credit full-time minimum.\n\nWould you like to find some new courses to fill Fall 2026, or should we look at moving CS 225?"
+    }
+   ],
+   "display_text": "Fall 2026 is now cleared.\n\nHeads up: Clearing those courses has triggered a few warnings for Spring 2027:\n*   **CS 225 (Data Structures)** now has unmet prerequisites, as it requires CS 128 and CS 173.\n*   **Spring 2027** is now at 4 credits, which is below the 12-credit full-time minimum.\n\nWould you like to find some new courses to fill Fall 2026, or should we look at moving CS 225?",
+   "turn_id": "fd18744950e34df0"
+  }
+ ],
+ "profile": {
+  "major_slug": "computer-science",
+  "major_name": "Computer Science",
+  "catalog_year": "2024",
+  "grad_term": "Spring 2030",
+  "start_term": "Fall 2026",
+  "max_credits": 17.0,
+  "min_credits": 12.0,
+  "preferences": {}
+ },
+ "completed": [
+  {
+   "code": "CS 124",
+   "term": "Spring 2026",
+   "source": "manual",
+   "credits_override": null
+  },
+  {
+   "code": "MATH 221",
+   "term": "Spring 2026",
+   "source": "manual",
+   "credits_override": null
+  },
+  {
+   "code": "RHET 105",
+   "term": "Spring 2026",
+   "source": "manual",
+   "credits_override": null
+  }
+ ],
+ "plan": {
+  "version": 2,
+  "courses": [
+   {
+    "code": "CS 225",
+    "term": "Spring 2027",
+    "position": 0,
+    "added_by": "user",
+    "credits_override": null
+   }
+  ],
+  "events": [
+   {
+    "actor": "user",
+    "turn_id": "",
+    "ops": [
+     {
+      "op": "add",
+      "code": "CS 128",
+      "term": "Fall 2026"
+     },
+     {
+      "op": "add",
+      "code": "CS 173",
+      "term": "Fall 2026"
+     },
+     {
+      "op": "add",
+      "code": "MATH 231",
+      "term": "Fall 2026"
+     },
+     {
+      "op": "add",
+      "code": "CS 225",
+      "term": "Spring 2027"
+     }
+    ],
+    "inverse_ops": [
+     {
+      "op": "remove",
+      "code": "CS 225",
+      "term": "Spring 2027"
+     },
+     {
+      "op": "remove",
+      "code": "MATH 231",
+      "term": "Fall 2026"
+     },
+     {
+      "op": "remove",
+      "code": "CS 173",
+      "term": "Fall 2026"
+     },
+     {
+      "op": "remove",
+      "code": "CS 128",
+      "term": "Fall 2026"
+     }
+    ],
+    "violations": [
+     {
+      "type": "underload",
+      "severity": "soft",
+      "subject": "Fall 2026",
+      "detail": "Fall 2026 has 9 credits (full-time minimum 12)"
+     },
+     {
+      "type": "underload",
+      "severity": "soft",
+      "subject": "Spring 2027",
+      "detail": "Spring 2027 has 4 credits (full-time minimum 12)"
+     }
+    ],
+    "plan_version": 1,
+    "undone": false
+   },
+   {
+    "actor": "agent",
+    "turn_id": "fd18744950e34df0",
+    "ops": [
+     {
+      "op": "clear_term",
+      "term": "Fall 2026"
+     }
+    ],
+    "inverse_ops": [
+     {
+      "op": "add",
+      "code": "CS 128",
+      "term": "Fall 2026"
+     },
+     {
+      "op": "add",
+      "code": "CS 173",
+      "term": "Fall 2026"
+     },
+     {
+      "op": "add",
+      "code": "MATH 231",
+      "term": "Fall 2026"
+     }
+    ],
+    "violations": [
+     {
+      "type": "prereq_unmet",
+      "severity": "soft",
+      "subject": "CS 225",
+      "detail": "CS 225 in Spring 2027 needs CS 126 or CS 128 or ECE 220 completed in an earlier term"
+     },
+     {
+      "type": "prereq_unmet",
+      "severity": "soft",
+      "subject": "CS 225",
+      "detail": "CS 225 in Spring 2027 needs CS 173 or CS 413 or MATH 213 or MATH 314 or MATH 347 or MATH 412 or MATH 413 completed in an earlier term"
+     },
+     {
+      "type": "underload",
+      "severity": "soft",
+      "subject": "Spring 2027",
+      "detail": "Spring 2027 has 4 credits (full-time minimum 12)"
+     }
+    ],
+    "plan_version": 2,
+    "undone": false
+   }
+  ],
+  "tokens": [
+   {
+    "token": "e6a64c31-1965-4b05-bd42-21e4a6ced382",
+    "kind": "apply_edits",
+    "payload_hash": "8390f722c347ee71a441f84f95ab9de4f75746b8c65a76da1b5e67eac8c579bc",
+    "payload": {
+     "ops": [
+      {
+       "op": "clear_term",
+       "term": "Fall 2026"
+      }
+     ]
+    },
+    "used": true
+   }
+  ]
+ },
+ "transcripts": []
+}

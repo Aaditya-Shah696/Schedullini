@@ -15,14 +15,13 @@ mutations/tokens. Anthropic-only: second-turn prompt-cache read.
 
 from __future__ import annotations
 
-import re
-
 import pytest
 from django.conf import settings
 
 from agentchat.models import ChatMessage, ChatThread
 from agentchat.runner import AgentRunner
 from core.ops import parse_ops
+from evals.harness import CODE_RE, RecordingBridge
 from planning import services
 from planning.models import ConfirmationToken, PlanEvent
 
@@ -32,23 +31,6 @@ anthropic_only = pytest.mark.skipif(
     settings.LLM_PROVIDER != "anthropic",
     reason="prompt-caching token accounting is Anthropic-specific (selected provider is not anthropic)",
 )
-
-CODE_RE = re.compile(r"\b([A-Z]{2,4})\s?(\d{3})\b")
-
-
-class RecordingBridge:
-    """Duck-typed EventBridge that records events instead of streaming them.
-
-    This is plumbing (the transport), not the model — the model call is real.
-    """
-
-    cancelled = False
-
-    def __init__(self):
-        self.events: list[tuple[str, dict]] = []
-
-    def emit_type(self, type: str, data: dict) -> None:
-        self.events.append((type, data))
 
 
 @pytest.fixture

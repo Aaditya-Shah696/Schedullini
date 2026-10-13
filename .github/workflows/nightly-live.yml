@@ -3,7 +3,8 @@ name: nightly live suite + evals
 # The live suite runs nightly against the real provider, never silently
 # skipped — a missing key fails the job. Model-agnostic: runs under each
 # provider (Gemini default, Anthropic optional). Evals track task success,
-# $/turn, latency, and cache hit rate per model, cross-provider.
+# $/turn, latency, and cache hit rate per model, cross-provider, and gate on
+# regressions against the committed baselines in backend/evals/baselines/.
 
 on:
   schedule:
@@ -13,6 +14,16 @@ on:
       models:
         description: "Comma-separated model ids to compare (cross-provider)"
         default: "gemini-3-flash-preview,claude-opus-4-8"
+      repeats:
+        description: "Runs per scenario: '3' or per model 'gemini-3-flash-preview=3,claude-opus-4-8=1'"
+        default: "gemini-3-flash-preview=3,claude-opus-4-8=1"
+      only:
+        description: "Optional scenario id substring or category"
+        default: ""
+      update_baseline:
+        description: "Also upload candidate baselines built from this run (a human reviews and commits them)"
+        type: boolean
+        default: false
 
 jobs:
   live:
@@ -55,6 +66,9 @@ jobs:
         working-directory: backend
     env:
       DJANGO_DEBUG: "1"
+      EVAL_MODELS: ${{ github.event.inputs.models || 'gemini-3-flash-preview,claude-opus-4-8' }}
+      EVAL_REPEATS: ${{ github.event.inputs.repeats || 'gemini-3-flash-preview=3,claude-opus-4-8=1' }}
+      EVAL_ONLY: ${{ github.event.inputs.only || '' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -68,18 +82,43 @@ jobs:
           python manage.py migrate --noinput
           python manage.py seed_from_legacy
           python manage.py load_requirements --all
-      - name: eval scenarios (cross-provider comparison)
+      - name: validate scenarios (no API calls)
+        run: python manage.py run_evals --validate
+      - name: eval scenarios vs baseline (cross-provider)
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
         run: |
           python manage.py run_evals \
-            --models "${{ github.event.inputs.models || 'gemini-3-flash-preview,claude-opus-4-8' }}" \
-            --out eval-results.json
-      - name: upload eval results
+            --models "$EVAL_MODELS" \
+            --repeats "$EVAL_REPEATS" \
+            --only "$EVAL_ONLY" \
+            --baseline evals/baselines \
+            --out eval-results.json \
+            --report eval-report.md \
+            --record-dir eval-transcripts
+      - name: build candidate baselines from this run
+        if: always() && github.event.inputs.update_baseline == 'true'
+        run: |
+          RESULTS=eval-results.json
+          test -f "$RESULTS" || RESULTS=eval-results.jsonl
+          cp -r evals/baselines candidate-baselines
+          python manage.py run_evals --compare "$RESULTS" --baseline candidate-baselines --update-baseline
+      - name: upload eval results, report, and transcripts
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: eval-results-${{ github.run_id }}
-          path: backend/eval-results.json
+          path: |
+            backend/eval-results.json
+            backend/eval-results.jsonl
+            backend/eval-report.md
+            backend/eval-transcripts/
           if-no-files-found: ignore
+      - name: upload candidate baselines
+        if: always() && github.event.inputs.update_baseline == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: candidate-baselines-${{ github.run_id }}
+          path: backend/candidate-baselines/
+          if-no-files-found: error

@@ -76,7 +76,8 @@ setting is documented in `backend/.env.example`.
 |---|---|---|
 | Deterministic backend (incl. `test_real_data.py`, seeded from `backend/legacy_data`) | `cd backend && pytest` | no |
 | Live agent integration (§9.2: grounding, confirm protocol, injection red-team, cache regression) | `pytest -m live_llm tests/test_live_agent.py` | **yes — fails loudly without** |
-| Eval scenarios (33 scripted, cross-provider comparison) | `python manage.py run_evals --models gemini-3-flash-preview,claude-opus-4-8` | **yes** |
+| Eval scenarios (65 scripted, cross-provider, gated on committed baselines) | `python manage.py run_evals --baseline evals/baselines --repeats 3` | **yes** |
+| Eval scenario validation (real catalog, no API calls) | `python manage.py run_evals --validate` | no |
 | Frontend types + units | `cd frontend && npx tsc -p tsconfig.json && npm run test` | no |
 | Frontend lint | `cd frontend && npm run lint` | no |
 | E2E board loop (no LLM) | `npm run cy:run -- --spec cypress/e2e/board-loop.cy.ts` (both dev servers up) | no |
@@ -90,6 +91,10 @@ real course data, so it runs by default with `pytest` — no separate command.
 House rule enforced throughout: no mocked/stubbed LLM anywhere. Live suites
 run nightly and on PRs labeled `agent` (`.github/workflows/`); a missing key
 fails the job rather than skipping.
+
+The eval harness (regression rules, baseline workflow, adding scenarios and
+checks, replaying recorded runs) is documented in
+[`backend/evals/README.md`](backend/evals/README.md).
 
 ## Data pipelines
 

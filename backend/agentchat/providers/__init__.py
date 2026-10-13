@@ -37,6 +37,7 @@ __all__ = [
     "TurnResult",
     "Usage",
     "cancelled_tool_results",
+    "default_model_for",
     "extract_text",
     "get_provider",
     "infer_provider",
@@ -48,18 +49,26 @@ __all__ = [
 ]
 
 
-def _build(name: str) -> Provider:
+def _provider_class(name: str) -> type[Provider]:
     if name == "anthropic":
         from .anthropic import AnthropicProvider
 
-        return AnthropicProvider()
+        return AnthropicProvider
     if name == "gemini":
         from .gemini import GeminiProvider
 
-        return GeminiProvider()
+        return GeminiProvider
     raise ProviderNotConfigured(
         f"unknown LLM_PROVIDER {name!r}; supported providers: anthropic, gemini"
     )
+
+
+def _build(name: str) -> Provider:
+    return _provider_class(name)()
+
+
+def default_model_for(name: str) -> str:
+    return _provider_class(name).default_model
 
 
 @cache

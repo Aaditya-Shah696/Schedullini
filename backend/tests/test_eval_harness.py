@@ -71,7 +71,7 @@ def test_only_the_latest_context_block_counts():
     ChatMessage.objects.create(thread=thread, role="assistant", raw=[text_block("ok")])
     ChatMessage.objects.create(
         thread=thread, role="user",
-        raw=[text_block("<context>\nboard: empty\n</context>"), text_block("turn 2, CS 225 removed")],
+        raw=[text_block("<context>\nboard: empty\n</context>"), text_block("turn 2, after a board edit")],
     )
     run = ScenarioRun(user_id=str(thread.user_id), thread=thread)
     assert "CS 225" not in run.surfaced_codes()

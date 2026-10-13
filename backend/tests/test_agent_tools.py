@@ -268,6 +268,64 @@ def test_generate_plan_empty_board_applies(tool_ctx):
     assert [d for (t, d) in events if t == "plan_patch"]
 
 
+@pytest.fixture
+def generator_results(monkeypatch):
+    """Record what the real generator returns inside generate_into_plan.
+
+    A pass-through spy, not a fake: the generator still runs for real; the
+    test just gets its return value to compare the tool's output against.
+    """
+    from planning import generator
+
+    seen: list[dict] = []
+
+    def spy(*args, **kwargs):
+        result = generator.generate_plan(*args, **kwargs)
+        seen.append(result)
+        return result
+
+    monkeypatch.setattr(services, "generate_plan", spy)
+    return seen
+
+
+def test_generate_plan_reports_credits_short_and_unplaced(tool_ctx, generator_results):
+    """Prompt rule 3 needs credits_short/unplaced as structured fields, not
+    only as prose buried in `suggestions`."""
+    result = call(generate_plan)
+    assert len(generator_results) == 1
+    generated = generator_results[0]
+
+    assert result["credits_short"] == generated["credits_short"]
+    assert result["unplaced"] == generated["unplaced"]
+
+
+def test_generate_plan_short_horizon_surfaces_shortfall(tool_ctx, student, engine, generator_results):
+    """One term at 6 credits can't reach the 40-credit floor: the tool must
+    report the exact shortfall and every course the generator couldn't place."""
+    from core.terms import current_term
+
+    term = current_term()  # start is clamped to today, so pin both ends to it
+    result = call(generate_plan, constraints={"start_term": term, "grad_term": term, "max_credits": 6})
+    generated = generator_results[0]
+
+    assert result["applied"] is True
+    assert list(result["terms"]) == [term]
+    assert result["credits_short"] == generated["credits_short"]
+    assert result["unplaced"] == generated["unplaced"]
+
+    # Independently re-derive the shortfall from what was actually placed.
+    profile, _ = student
+    taken = {"CS 124", "MATH 221"}
+    placed = {c for codes in result["terms"].values() for c in codes}
+    expected_short = round(40 - engine.total_taken_credits(taken | placed), 2)
+    assert result["credits_short"] == expected_short > 0
+
+    assert result["unplaced"]  # required courses that didn't fit in one term
+    assert not set(result["unplaced"]) & placed
+    for code in result["unplaced"]:
+        assert any(code in s for s in result["suggestions"])  # prose still present too
+
+
 def test_generate_plan_confirm_token_never_reaches_model(tool_ctx):
     _ctx, events = tool_ctx
     call(apply_edits, ops=[{"op": "add", "code": "CS 128", "term": "Fall 2026"}])  # non-empty board

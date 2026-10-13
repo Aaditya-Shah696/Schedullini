@@ -47,8 +47,12 @@ jobs:
           python manage.py seed_from_legacy
       - name: requirement YAML referential validation
         run: python manage.py load_requirements --check-only --all
+      - name: eval scenario validation against the real catalog (no API calls)
+        run: |
+          python manage.py load_requirements --all
+          python manage.py run_evals --validate
       - name: deterministic test suite (live_llm deselected by pytest.ini)
-        run: pytest
+        run: pytest --cov=evals --cov-report=term-missing:skip-covered --cov-fail-under=90
 
   frontend:
     name: frontend (eslint + tsc + vitest + build)
@@ -93,6 +97,8 @@ jobs:
         working-directory: backend
     env:
       DJANGO_DEBUG: "1"
+      LLM_PROVIDER: anthropic
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -107,6 +113,17 @@ jobs:
           python manage.py seed_from_legacy
           python manage.py load_requirements --all
       - name: live agent integration tests (real provider, fails loudly without key)
-        env:
-          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
         run: pytest -m live_llm tests/test_live_agent.py
+      - name: smoke evals vs baseline (real provider, fails loudly without key)
+        run: |
+          python manage.py run_evals --tag smoke --models claude-opus-4-8 --baseline evals/baselines \
+            --out smoke-results.json --report smoke-report.md
+      - name: upload smoke eval report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: smoke-evals-${{ github.run_id }}
+          path: |
+            backend/smoke-results.json
+            backend/smoke-report.md
+          if-no-files-found: ignore

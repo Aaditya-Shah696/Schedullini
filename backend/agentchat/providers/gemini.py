@@ -26,6 +26,7 @@ import os
 import uuid as uuid_mod
 from collections.abc import Callable
 
+import httpx
 from django.conf import settings
 from google import genai
 from google.genai import errors as genai_errors
@@ -272,6 +273,8 @@ class GeminiProvider:
             retry_transient(_consume, _is_retryable, can_retry=lambda: not state["emitted"])
         except genai_errors.APIError as e:
             raise ProviderAPIError(f"gemini API error: {getattr(e, 'message', e)}", getattr(e, "code", None)) from e
+        except httpx.HTTPError as e:  # transport/timeout: the SDK doesn't wrap httpx errors
+            raise ProviderAPIError(f"gemini network error: {e}") from e
 
         text_acc = state["text"]
         function_calls = state["calls"]
@@ -345,4 +348,6 @@ class GeminiProvider:
             resp = retry_transient(_call, _is_retryable)
         except genai_errors.APIError as e:
             raise ProviderAPIError(f"gemini API error: {getattr(e, 'message', e)}", getattr(e, "code", None)) from e
+        except httpx.HTTPError as e:  # transport/timeout: the SDK doesn't wrap httpx errors
+            raise ProviderAPIError(f"gemini network error: {e}") from e
         return resp.text or "", self._usage(getattr(resp, "usage_metadata", None))

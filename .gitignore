@@ -12,6 +12,14 @@ backend/media/
 backend/.pytest_cache/
 backend/.ruff_cache/
 backend/eval-results.json
+backend/eval-results.jsonl
+backend/eval-report.md
+backend/eval-transcripts/
+backend/smoke-results.json
+backend/smoke-results.jsonl
+backend/smoke-report.md
+backend/candidate-baselines/
+backend/.coverage
 
 # Node / frontend
 node_modules/

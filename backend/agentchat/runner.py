@@ -22,7 +22,7 @@ from agentchat.bridge import EventBridge
 from agentchat.context import build_context_block
 from agentchat.models import ChatMessage, ChatThread
 from agentchat.prompts import SYSTEM_PROMPT
-from agentchat.providers import Provider, get_provider
+from agentchat.providers import Provider, default_model_for, get_provider, infer_provider
 from agentchat.providers.base import (
     ProviderAPIError,
     ToolCall,
@@ -49,6 +49,14 @@ log = logging.getLogger(__name__)
 __all__ = ["AgentRunner", "_cancelled_tool_results", "_extract_text", "_strip_cache_control"]
 
 _TOOL_PREVIEW_CHARS = 800
+
+
+def resolve_model_and_provider_name(thread_model: str) -> tuple[str, str]:
+    model = thread_model or settings.AGENT_MODEL
+    if model:
+        return model, infer_provider(model)
+    name = settings.LLM_PROVIDER
+    return default_model_for(name), name
 
 
 
@@ -89,8 +97,8 @@ class AgentRunner:
         user_id = str(self.thread.user_id)
         check_daily_budget(user_id)
 
-        provider = get_provider()
-        model = self.thread.model or settings.AGENT_MODEL or provider.default_model
+        model, provider_name = resolve_model_and_provider_name(self.thread.model)
+        provider = get_provider(provider_name)
         effort = settings.AGENT_EFFORT or provider.default_effort
 
         profile = get_or_create_profile(user_id)
@@ -315,7 +323,10 @@ class AgentRunner:
     # -- side jobs (cheap side model) ------------------------------------------
 
     def _side_model(self, provider: Provider) -> str:
-        return settings.AGENT_SIDE_MODEL or provider.default_side_model
+        side = settings.AGENT_SIDE_MODEL
+        if side and infer_provider(side) == provider.name:
+            return side
+        return provider.default_side_model
 
     def _record_side_job_usage(self, provider: Provider, model: str, usage: Usage) -> None:
         # Side-job usage counts toward the daily budget too.

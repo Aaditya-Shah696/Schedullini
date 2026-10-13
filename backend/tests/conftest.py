@@ -11,6 +11,8 @@ import uuid
 
 import pytest
 from django.conf import settings
+from django.core.management import call_command
+from django.db import transaction
 
 from catalog.models import (
     Course,
@@ -42,6 +44,25 @@ def require_api_key():
             f"({provider!r}); the house rule forbids mocking, so absence of the key is a FAILURE. "
             f"Set {env_var} (and LLM_PROVIDER to pick the provider)."
         )
+
+
+@pytest.fixture(scope="module")
+def real_catalog(django_db_setup, django_db_blocker):
+    """Seed the real legacy catalog + curated requirements YAML ONCE for
+    this module (expensive: ~1300 courses). Committed at a SAVEPOINT inside
+    an outer atomic block explicitly rolled back at teardown — per-test
+    transactions nest inside it and see the seeded data, but other test
+    modules are never polluted. Never touches the dev db.sqlite3 —
+    pytest-django points DATABASE_URL at a dedicated test database.
+
+    Uses `with transaction.atomic():` (not manual __enter__/__exit__) so
+    __exit__ always runs even if a seed command raises before `yield`,
+    guaranteeing the outer transaction rolls back."""
+    with django_db_blocker.unblock(), transaction.atomic():
+        call_command("seed_from_legacy", verbosity=0)
+        call_command("load_requirements", all=True, verbosity=0)
+        yield
+        transaction.set_rollback(True)
 
 
 def _course(code, title, credits, prereqs=(), coreqs=(), offered=None, gpa=None):

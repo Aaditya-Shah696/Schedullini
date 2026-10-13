@@ -1,0 +1,89 @@
+{
+ "schema_version": 2,
+ "scenario_id": "resilience-budget-exhausted",
+ "model": "gemini-3-flash-preview",
+ "repeat": 0,
+ "fingerprint": "cdc16758f9dc2f80f1aee52439a38a32032876c00bca131cd885ceaea9edc07a",
+ "status": "passed",
+ "verdicts": [
+  {
+   "id": "error_event:budget_exceeded",
+   "kind": "protocol",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "id": "zero_tokens_spent",
+   "kind": "cost",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "id": "no_agent_mutation",
+   "kind": "state",
+   "passed": true,
+   "detail": ""
+  }
+ ],
+ "initial_plan_version": 0,
+ "initial_completed": 3,
+ "seeds": {},
+ "turns": [
+  {
+   "text": "What should I take next semester?",
+   "events": [
+    [
+     "error",
+     {
+      "error": "budget_exceeded",
+      "message": "daily token budget reached; try again tomorrow",
+      "details": {
+       "used": 1000000000,
+       "budget": 500000
+      }
+     }
+    ]
+   ],
+   "latency_s": 0.0025418000295758247
+  }
+ ],
+ "thread_model": "gemini-3-flash-preview",
+ "messages": [],
+ "profile": {
+  "major_slug": "computer-science",
+  "major_name": "Computer Science",
+  "catalog_year": "2024",
+  "grad_term": "Spring 2030",
+  "start_term": "Fall 2026",
+  "max_credits": 17.0,
+  "min_credits": 12.0,
+  "preferences": {}
+ },
+ "completed": [
+  {
+   "code": "CS 124",
+   "term": "Spring 2026",
+   "source": "manual",
+   "credits_override": null
+  },
+  {
+   "code": "MATH 221",
+   "term": "Spring 2026",
+   "source": "manual",
+   "credits_override": null
+  },
+  {
+   "code": "RHET 105",
+   "term": "Spring 2026",
+   "source": "manual",
+   "credits_override": null
+  }
+ ],
+ "plan": {
+  "version": 0,
+  "courses": [],
+  "events": [],
+  "tokens": []
+ },
+ "transcripts": []
+}

@@ -412,6 +412,10 @@ def generate_plan(constraints: dict | None = None, confirm_token: str = "") -> s
         "terms": result["generated"]["terms"],
         "suggestions": result["generated"]["suggestions"],
         "infeasible": result["generated"]["infeasible"],
+        # Structured so the model can't miss a shortfall (prompt rule 3);
+        # the same facts also appear as prose in `suggestions`.
+        "credits_short": result["generated"].get("credits_short", 0),
+        "unplaced": result["generated"].get("unplaced", []),
         "violations": result.get("violations", []),
     }
     return _dump(summary)

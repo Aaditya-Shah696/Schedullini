@@ -8,6 +8,9 @@ we only test the code that shapes requests to and parses responses from it.
 
 from __future__ import annotations
 
+import socket
+import threading
+
 import pytest
 
 from agentchat.providers import infer_provider
@@ -453,6 +456,109 @@ def test_gemini_thinking_config_by_model_family():
     assert str(getattr(level, "value", level)).upper() == "HIGH"
     assert g._thinking("gemini-2.5-pro", "high").thinking_budget == -1
     assert g._thinking("gemini-2.5-flash", "low").thinking_budget == 1024
+
+
+# --- gemini transport-error mapping (real sockets, no model) ------------------
+#
+# The genai SDK wraps HTTP status failures in genai_errors.APIError but lets
+# httpx transport errors escape raw. These point a real client at a local socket
+# that refuses / hangs up / stalls, so a REAL httpx error flows through the
+# provider. No model response is faked: the request never reaches a model.
+
+
+def _closed_port() -> int:
+    s = socket.socket()
+    s.bind(("127.0.0.1", 0))
+    port = s.getsockname()[1]
+    s.close()
+    return port
+
+
+@pytest.fixture(params=["refused", "hangup", "stall"])
+def unreachable_gemini_base_url(request):
+    """A local base URL that fails at the transport layer:
+    refused -> nothing listening (ConnectError; ConnectTimeout on Windows),
+    hangup  -> accepts then closes before responding (ReadError/RemoteProtocolError),
+    stall   -> accepts, reads, never responds (ReadTimeout)."""
+    if request.param == "refused":
+        yield f"http://127.0.0.1:{_closed_port()}"
+        return
+    srv = socket.socket()
+    srv.bind(("127.0.0.1", 0))
+    srv.listen()
+    held: list[socket.socket] = []
+
+    def serve() -> None:
+        while True:
+            try:
+                conn, _ = srv.accept()
+            except OSError:
+                return  # listener closed at teardown
+            if request.param == "hangup":
+                conn.close()
+            else:
+                held.append(conn)  # keep it open; the client times out
+
+    threading.Thread(target=serve, daemon=True).start()
+    yield f"http://127.0.0.1:{srv.getsockname()[1]}"
+    srv.close()
+    for conn in held:
+        conn.close()
+
+
+def _gemini_provider_at(base_url: str, settings):
+    from google import genai
+    from google.genai import types
+
+    settings.GEMINI_API_KEY = "test-key-not-used"  # passes check_configured(); never leaves localhost
+    g = _gemini_provider()
+    # timeout is in ms; short so "stall" fails fast and "refused" never waits out OS SYN retries.
+    g._client = genai.Client(
+        api_key=settings.GEMINI_API_KEY,
+        vertexai=False,
+        http_options=types.HttpOptions(base_url=base_url, timeout=500),
+    )
+    return g
+
+
+def _assert_gemini_network_error(excinfo) -> None:
+    import httpx
+
+    err = excinfo.value
+    assert err.message.startswith("gemini network error:")
+    assert err.status_code is None
+    assert isinstance(err.__cause__, httpx.TransportError)
+
+
+def test_gemini_stream_turn_maps_transport_error_to_provider_error(unreachable_gemini_base_url, settings):
+    """Without this mapping a dropped connection escapes as a raw httpx error
+    and AgentRunner reports internal_error instead of provider_error."""
+    from agentchat.providers.base import ProviderAPIError
+
+    g = _gemini_provider_at(unreachable_gemini_base_url, settings)
+    deltas: list[str] = []
+    with pytest.raises(ProviderAPIError) as excinfo:
+        g.stream_turn(
+            model="gemini-3-flash-preview",
+            system="s",
+            messages=[{"role": "user", "content": [{"type": "text", "text": "hi"}]}],
+            tools=[],
+            max_tokens=16,
+            effort="low",
+            long_context=False,
+            on_text_delta=deltas.append,
+        )
+    _assert_gemini_network_error(excinfo)
+    assert deltas == []
+
+
+def test_gemini_complete_maps_transport_error_to_provider_error(unreachable_gemini_base_url, settings):
+    from agentchat.providers.base import ProviderAPIError
+
+    g = _gemini_provider_at(unreachable_gemini_base_url, settings)
+    with pytest.raises(ProviderAPIError) as excinfo:
+        g.complete(model="gemini-3-flash-preview", system="s", user_text="hi", max_tokens=16)
+    _assert_gemini_network_error(excinfo)
 
 
 # --- provider inference -------------------------------------------------------
