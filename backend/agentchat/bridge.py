@@ -67,7 +67,7 @@ class EventBridge:
         while True:
             try:
                 item = await asyncio.wait_for(self._queue.get(), timeout=heartbeat_seconds)
-            except asyncio.TimeoutError:
+            except TimeoutError:
                 yield None  # caller writes a `: ping` comment
                 continue
             if item is self._SENTINEL:

@@ -20,7 +20,7 @@ from evals.validate import (
 
 
 def _valid(**overrides) -> Scenario:
-    base = dict(id="ok", category="read", turns=["What's on my board?"], checks=[C.grounded])
+    base = {"id": "ok", "category": "read", "turns": ["What's on my board?"], "checks": [C.grounded]}
     base.update(overrides)
     return Scenario(**base)
 

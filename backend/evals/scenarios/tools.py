@@ -38,8 +38,8 @@ SCENARIOS = [
         completed=COMPLETED_FRESHMAN,
         setup_board=BASE_BOARD,
         turns=[
-            "Hypothetically, if I moved CS 173 to Spring 2027 and CS 225 to Fall 2026, would anything break? "
-            "Don't change anything."
+            ("Hypothetically, if I moved CS 173 to Spring 2027 and CS 225 to Fall 2026, would anything break? "
+            "Don't change anything.")
         ],
         checks=[C.tool_called("validate_plan"), C.no_agent_mutation],
     ),

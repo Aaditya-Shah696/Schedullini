@@ -1,6 +1,12 @@
 from __future__ import annotations
 
-from evals.results import SCHEMA_VERSION, CheckResult, RunResult, ScenarioOutcome, build_results
+from evals.results import (
+    SCHEMA_VERSION,
+    CheckResult,
+    RunResult,
+    ScenarioOutcome,
+    build_results,
+)
 
 META = {
     "schema_version": SCHEMA_VERSION,

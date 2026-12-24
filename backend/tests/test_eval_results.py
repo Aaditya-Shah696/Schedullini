@@ -81,7 +81,7 @@ def test_summarize_classifies_passed_failed_errored():
 
 
 def _scenario(**overrides) -> Scenario:
-    base = dict(id="fp", category="read", turns=["hello"], checks=[C.grounded, C.no_agent_mutation])
+    base = {"id": "fp", "category": "read", "turns": ["hello"], "checks": [C.grounded, C.no_agent_mutation]}
     base.update(overrides)
     return Scenario(**base)
 

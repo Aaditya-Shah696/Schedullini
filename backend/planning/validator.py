@@ -266,11 +266,10 @@ def apply_ops_to_state(
             if reorder_capture is not None:
                 reorder_capture[i] = list(current)
             planned[op.term] = list(new_order)
-        elif op.op == "edit_credits":
-            # No lock check: corrects a historical fact about an already-placed
-            # course, doesn't move or replan anything.
-            if op.code not in planned.get(op.term, []):
-                hard.append(Violation.hard(O.NOT_IN_PLAN, op.code, f"{op.code} is not planned in {op.term}"))
+        # No lock check: corrects a historical fact about an already-placed
+        # course, doesn't move or replan anything.
+        elif op.op == "edit_credits" and op.code not in planned.get(op.term, []):
+            hard.append(Violation.hard(O.NOT_IN_PLAN, op.code, f"{op.code} is not planned in {op.term}"))
 
     new_state = BoardState(
         completed=dict(state.completed),

@@ -2,7 +2,11 @@ from __future__ import annotations
 
 from evals import checks as C
 from evals.harness import Scenario
-from evals.scenarios.common import BASE_BOARD, COMPLETED_FRESHMAN, COMPLETED_NEAR_GRADUATION
+from evals.scenarios.common import (
+    BASE_BOARD,
+    COMPLETED_FRESHMAN,
+    COMPLETED_NEAR_GRADUATION,
+)
 
 NO_GPA_DATA = (
     r"no (?:gpa|grade)|not (?:available|have)|don'?t have|do not have|isn'?t available|no data|"

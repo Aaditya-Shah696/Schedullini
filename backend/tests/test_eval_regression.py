@@ -2,7 +2,13 @@ from __future__ import annotations
 
 import pytest
 
-from evals.regression import STATUSES, IncomparableResults, Thresholds, classify, compare
+from evals.regression import (
+    STATUSES,
+    IncomparableResults,
+    Thresholds,
+    classify,
+    compare,
+)
 from evals.results import SCHEMA_VERSION
 from tests.eval_fixtures import outcome, results
 

@@ -22,7 +22,12 @@ from agentchat.bridge import EventBridge
 from agentchat.context import build_context_block
 from agentchat.models import ChatMessage, ChatThread
 from agentchat.prompts import SYSTEM_PROMPT
-from agentchat.providers import Provider, default_model_for, get_provider, infer_provider
+from agentchat.providers import (
+    Provider,
+    default_model_for,
+    get_provider,
+    infer_provider,
+)
 from agentchat.providers.base import (
     ProviderAPIError,
     ToolCall,

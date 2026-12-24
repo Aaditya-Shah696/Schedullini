@@ -314,7 +314,7 @@ def test_generate_plan_short_horizon_surfaces_shortfall(tool_ctx, student, engin
     assert result["unplaced"] == generated["unplaced"]
 
     # Independently re-derive the shortfall from what was actually placed.
-    profile, _ = student
+    _profile, _ = student
     taken = {"CS 124", "MATH 221"}
     placed = {c for codes in result["terms"].values() for c in codes}
     expected_short = round(40 - engine.total_taken_credits(taken | placed), 2)

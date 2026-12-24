@@ -3,7 +3,13 @@ from __future__ import annotations
 from collections import Counter
 
 from evals.checks import Check
-from evals.harness import TEMPLATE_RE, Scenario, codes_in, seed_scenario, teardown_scenario
+from evals.harness import (
+    TEMPLATE_RE,
+    Scenario,
+    codes_in,
+    seed_scenario,
+    teardown_scenario,
+)
 
 TOOL_CHECK_PREFIXES = ("tool_called:", "tool_called_any:", "tool_called_before:", "tool_call_count:")
 

@@ -7,7 +7,13 @@ from pathlib import Path
 
 import pytest
 
-from evals.replay import StaleRecording, load_recording, recording_filename, replay, restore
+from evals.replay import (
+    StaleRecording,
+    load_recording,
+    recording_filename,
+    replay,
+    restore,
+)
 from evals.results import SCHEMA_VERSION
 from evals.scenarios import by_id
 

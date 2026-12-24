@@ -2,7 +2,12 @@ from __future__ import annotations
 
 from dataclasses import asdict, dataclass, field
 
-from evals.results import SCHEMA_VERSION, ScenarioOutcome, cache_hit_rate, outcomes_from_results
+from evals.results import (
+    SCHEMA_VERSION,
+    ScenarioOutcome,
+    cache_hit_rate,
+    outcomes_from_results,
+)
 
 STATUSES = ("regressed", "errored", "improved", "flaky", "known_failing", "stable", "changed", "new", "removed")
 GATING_STATUSES = ("regressed", "errored")

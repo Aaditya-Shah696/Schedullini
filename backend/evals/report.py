@@ -76,9 +76,9 @@ def render_regression(report: RegressionReport) -> list[str]:
     if agg.get("scenarios"):
         b, c = agg["baseline"], agg["current"]
         lines += [
-            f"Compared {agg['scenarios']} scenarios on medians — cost {_dollars(b['cost_millicents'])} → "
+            (f"Compared {agg['scenarios']} scenarios on medians — cost {_dollars(b['cost_millicents'])} → "
             f"{_dollars(c['cost_millicents'])}, avg latency {b['avg_latency_s']}s → {c['avg_latency_s']}s, "
-            f"cache hit {b['cache_hit_rate']:.0%} → {c['cache_hit_rate']:.0%}.",
+            f"cache hit {b['cache_hit_rate']:.0%} → {c['cache_hit_rate']:.0%}."),
             "",
         ]
     return lines
