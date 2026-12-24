@@ -70,11 +70,22 @@ design, the model is never mocked. Model ids default per provider
 Gemini pro flagship (`gemini-3.1-pro-preview`) needs a paid key. Every backend
 setting is documented in `backend/.env.example`.
 
+## Supported majors
+
+Only **Computer Science** and **Computer Science + Mathematics** have their own
+curated requirements, for catalog year 2024. The other 14 CS + X files in
+`backend/requirements_data/` just inherit plain CS, so those majors are hidden
+until someone adds their real requirements.
+
+Some rules are described in text but not checked, such as the 18 hours of
+advanced electives in CS + Mathematics. A plan with no warnings can still miss
+them, so confirm it with an advisor and the official degree audit.
+
 ## Public demo
 
 Set `DEMO_MODE=1` on the backend and the home page offers **Try the demo**: each
 visitor gets a throwaway sample student with a solver-generated plan, can drag
-courses, switch between the 16 majors and regenerate. No sign-up, Supabase
+courses, switch between the two supported majors and regenerate. No sign-up, Supabase
 project or LLM key is needed, because demo sessions can only reach the planner
 and catalog, never the chat or transcript uploads. Sample students are deleted
 after `DEMO_SESSION_HOURS` (default 24).

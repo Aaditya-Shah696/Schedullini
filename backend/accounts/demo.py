@@ -50,14 +50,16 @@ def verify_demo_token(token: str, path: str) -> str | None:
 
 def demo_majors() -> list[str]:
     return list(
-        Major.objects.filter(requirement_sets__isnull=False).distinct().order_by("name").values_list("name", flat=True)
+        Major.objects.filter(active=True, requirement_sets__isnull=False).distinct().order_by("name").values_list("name", flat=True)
     )
 
 
 @transaction.atomic
 def create_demo_student(major_name: str = "") -> Profile:
     """A sample second-year student with a first year already completed."""
-    major = Major.objects.filter(name=major_name or DEFAULT_MAJOR, requirement_sets__isnull=False).first()
+    major = Major.objects.filter(
+        name=major_name or DEFAULT_MAJOR, active=True, requirement_sets__isnull=False
+    ).first()
     if major is None:
         raise MalformedInput(f"unknown major: {major_name or DEFAULT_MAJOR}")
     delete_expired_demo_students()

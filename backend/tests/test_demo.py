@@ -116,7 +116,11 @@ def test_sweep_deletes_only_expired_demo_students(mini_catalog, demo_on, student
 
 @pytest.mark.real_data
 def test_every_major_works_in_the_demo(real_catalog, demo_on):
-    for major in demo.demo_majors():
+    majors = demo.demo_majors()
+    assert majors == ["Computer Science", "Computer Science + Mathematics"]
+    copy = Client().post("/api/demo", {"major": "Computer Science + Economics"}, content_type="application/json")
+    assert copy.status_code == 400
+    for major in majors:
         r = _post(_start(major), "/api/plan/generate")
         body = r.json()
         assert r.status_code == 200, (major, body)

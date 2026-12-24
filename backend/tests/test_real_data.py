@@ -277,6 +277,13 @@ def test_total_credits_reached_or_shortfall_reported(cs_major):
 # --- every curated major ------------------------------------------------------
 
 
+def test_only_majors_with_their_own_requirements_are_offered(real_catalog):
+    """Fourteen CS + X files only extend plain CS, so a student who picked one
+    would be told a plan with none of X's courses was complete."""
+    offered = Major.objects.filter(active=True).order_by("name").values_list("name", flat=True)
+    assert list(offered) == ["Computer Science", "Computer Science + Mathematics"]
+
+
 def test_every_major_gets_a_complete_full_time_four_year_plan(real_catalog):
     """A new student in any curated major gets every requirement, in order,
     with no part-time semester. CS + Mathematics used to lose CS 450, whose

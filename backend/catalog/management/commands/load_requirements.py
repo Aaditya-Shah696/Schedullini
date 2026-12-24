@@ -5,7 +5,9 @@ Usage:
     manage.py load_requirements --all                # every YAML in requirements_data/
     manage.py load_requirements --all --check-only   # CI gate: validate, load nothing
 
-Refuses to load a file with schema or referential errors.
+Refuses to load a file with schema or referential errors. A file that adds no
+requirements to the one it extends is loaded but its major stays inactive: it
+would only show students another major's requirements.
 """
 
 from __future__ import annotations
@@ -18,7 +20,11 @@ from django.utils.text import slugify
 
 from catalog.management.commands.sync_geneds import ensure_categories
 from catalog.models import Course, GenEdCategory, Major, Requirement, RequirementSet
-from catalog.requirement_schema import load_spec_with_extends, referential_errors
+from catalog.requirement_schema import (
+    load_spec_with_extends,
+    parse_yaml,
+    referential_errors,
+)
 
 DATA_DIR = Path(__file__).resolve().parents[3] / "requirements_data"
 
@@ -46,6 +52,7 @@ class Command(BaseCommand):
         for path in paths:
             try:
                 spec = load_spec_with_extends(path, DATA_DIR)
+                has_own_requirements = bool(parse_yaml(path.read_text(encoding="utf-8")).requirements)
             except Exception as e:  # noqa: BLE001 - pydantic/yaml/extends errors — report per file, keep going
                 self.stderr.write(self.style.ERROR(f"{path.name}: schema error: {e}"))
                 failures += 1
@@ -59,20 +66,20 @@ class Command(BaseCommand):
             if opts["check_only"]:
                 self.stdout.write(self.style.SUCCESS(f"{path.name}: valid ({len(spec.requirements)} requirements)"))
                 continue
-            self._load(spec, path.name)
-            self.stdout.write(self.style.SUCCESS(f"{path.name}: loaded {spec.major} ({spec.catalog_year})"))
+            self._load(spec, path.name, active=has_own_requirements)
+            hidden = "" if has_own_requirements else ", hidden: no requirements of its own"
+            self.stdout.write(self.style.SUCCESS(f"{path.name}: loaded {spec.major} ({spec.catalog_year}{hidden})"))
 
         if failures:
             raise CommandError(f"{failures} file(s) failed validation")
 
     @transaction.atomic
-    def _load(self, spec, source_file: str) -> None:
+    def _load(self, spec, source_file: str, *, active: bool) -> None:
         major, _ = Major.objects.get_or_create(
-            name=spec.major, defaults={"slug": slugify(spec.major), "active": True}
+            name=spec.major, defaults={"slug": slugify(spec.major), "active": active}
         )
-        # Loading a RequirementSet flips the major from inactive to active.
-        if not major.active:
-            major.active = True
+        if major.active != active:
+            major.active = active
             major.save(update_fields=["active"])
         req_set, _ = RequirementSet.objects.update_or_create(
             major=major,
