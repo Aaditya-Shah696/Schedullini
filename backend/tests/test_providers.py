@@ -461,7 +461,7 @@ def test_gemini_thinking_config_by_model_family():
 # --- gemini transport-error mapping (real sockets, no model) ------------------
 #
 # The genai SDK wraps HTTP status failures in genai_errors.APIError but lets
-# httpx transport errors escape raw. These point a real client at a local socket
+# httpx/httpx2 transport errors escape raw. These point a real client at a local socket
 # that refuses / hangs up / stalls, so a REAL httpx error flows through the
 # provider. No model response is faked: the request never reaches a model.
 
@@ -523,11 +523,12 @@ def _gemini_provider_at(base_url: str, settings):
 
 def _assert_gemini_network_error(excinfo) -> None:
     import httpx
+    import httpx2
 
     err = excinfo.value
     assert err.message.startswith("gemini network error:")
     assert err.status_code is None
-    assert isinstance(err.__cause__, httpx.TransportError)
+    assert isinstance(err.__cause__, (httpx.TransportError, httpx2.TransportError))
 
 
 def test_gemini_stream_turn_maps_transport_error_to_provider_error(unreachable_gemini_base_url, settings):

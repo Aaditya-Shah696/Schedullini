@@ -27,6 +27,7 @@ import uuid as uuid_mod
 from collections.abc import Callable
 
 import httpx
+import httpx2
 from django.conf import settings
 from google import genai
 from google.genai import errors as genai_errors
@@ -45,6 +46,10 @@ from .base import (
 )
 
 log = logging.getLogger(__name__)
+
+# The SDK lets connection and timeout errors escape unwrapped, from httpx or
+# httpx2 depending on its version. The two hierarchies are unrelated.
+TRANSPORT_ERRORS = (httpx.HTTPError, httpx2.HTTPError)
 
 # $/MTok estimates (adjust as pricing moves). 2.5 entries kept for old keys;
 # new keys 404 on them. Cache hits bill ~0.25x input; no cache-write charge.
@@ -273,7 +278,7 @@ class GeminiProvider:
             retry_transient(_consume, _is_retryable, can_retry=lambda: not state["emitted"])
         except genai_errors.APIError as e:
             raise ProviderAPIError(f"gemini API error: {getattr(e, 'message', e)}", getattr(e, "code", None)) from e
-        except httpx.HTTPError as e:  # transport/timeout: the SDK doesn't wrap httpx errors
+        except TRANSPORT_ERRORS as e:
             raise ProviderAPIError(f"gemini network error: {e}") from e
 
         text_acc = state["text"]
@@ -348,6 +353,6 @@ class GeminiProvider:
             resp = retry_transient(_call, _is_retryable)
         except genai_errors.APIError as e:
             raise ProviderAPIError(f"gemini API error: {getattr(e, 'message', e)}", getattr(e, "code", None)) from e
-        except httpx.HTTPError as e:  # transport/timeout: the SDK doesn't wrap httpx errors
+        except TRANSPORT_ERRORS as e:
             raise ProviderAPIError(f"gemini network error: {e}") from e
         return resp.text or "", self._usage(getattr(resp, "usage_metadata", None))
