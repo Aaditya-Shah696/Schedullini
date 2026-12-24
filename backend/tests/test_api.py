@@ -267,3 +267,16 @@ def test_rate_limit_is_per_identity_not_global(auth_client):
 
     # a different identity still has its own, un-exhausted bucket
     assert auth_client.get("/api/me").status_code == 200
+
+
+def test_client_side_routes_serve_the_app(client, settings, tmp_path):
+    """Refreshing /planner, or following a sign-in link to it, used to 404."""
+    (tmp_path / "index.html").write_text("<div id=root></div>")
+    settings.WHITENOISE_ROOT = str(tmp_path)
+    for path in ("/planner", "/login"):
+        r = client.get(path)
+        assert r.status_code == 200 and b"id=root" in b"".join(r.streaming_content), path
+    for path in ("/api/nope", "/assets/gone.js", "/static/gone"):
+        assert client.get(path).status_code == 404, path
+    settings.WHITENOISE_ROOT = None
+    assert client.get("/planner").status_code == 404
