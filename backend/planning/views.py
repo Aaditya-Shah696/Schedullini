@@ -1,5 +1,5 @@
-"""Plan endpoints: GET /api/plan, POST /api/plan/edits, POST /api/plan/undo,
-GET /api/plan/progress. Manual board edits go through the SAME PlanService
+"""Plan endpoints: GET /api/plan, POST /api/plan/edits, POST /api/plan/generate,
+POST /api/plan/undo, GET /api/plan/progress. Manual board edits go through the SAME PlanService
 path as agent tools; the body carries plan_version for optimistic concurrency.
 No LLM call happens on drag — validation here is pure Postgres/engine work.
 """
@@ -19,6 +19,11 @@ from planning.validator import validate_board
 
 class EditsBody(BaseModel):
     ops: list[dict] = Field(min_length=1)
+    plan_version: int | None = None
+    confirm_token: str | None = None
+
+
+class GenerateBody(BaseModel):
     plan_version: int | None = None
     confirm_token: str | None = None
 
@@ -53,6 +58,29 @@ def plan_edits(request):
     )
     result["diff"] = services.enrich_diff_cards(result["diff"], engine.catalog)
     return JsonResponse(result)
+
+
+@api_view(["POST"], rate_limit=20)
+def plan_generate(request):
+    """Run the solver directly, no LLM. A non-empty board answers 428 with a
+    confirmation token first, exactly as it does for the agent."""
+    body = parse_body(request, GenerateBody)
+    result = services.generate_into_plan(
+        request.auth_user_id,
+        confirm_token=body.confirm_token,
+        actor="user",
+        expected_version=body.plan_version,
+    )
+    generated = result["generated"]
+    return JsonResponse(
+        {
+            "applied": result["applied"],
+            "plan_version": result["plan_version"],
+            "violations": result["violations"],
+            "notes": generated["suggestions"],
+            "unplaced": generated["unplaced"],
+        }
+    )
 
 
 @api_view(["POST"])

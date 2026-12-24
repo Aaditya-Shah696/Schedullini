@@ -3,6 +3,7 @@
 Sets `request.auth_user_id` (str UUID) or None. Verification order:
 - SUPABASE_JWKS_URL set  -> asymmetric keys via PyJWKClient (cached).
 - SUPABASE_JWT_SECRET set -> legacy HS256 shared secret.
+- "demo." tokens -> accounts/demo.py (DEMO_MODE only, limited paths).
 - DEV_AUTH_BYPASS (DEBUG-only) -> X-Dev-User-Id header.
 
 RLS in Supabase is defense-in-depth; this middleware is the primary boundary.
@@ -19,6 +20,8 @@ import uuid
 import jwt
 from asgiref.sync import iscoroutinefunction, markcoroutinefunction, sync_to_async
 from django.conf import settings
+
+from accounts.demo import TOKEN_PREFIX, verify_demo_token
 
 log = logging.getLogger(__name__)
 
@@ -85,7 +88,10 @@ class SupabaseAuthMiddleware:
     def _authenticate(self, request) -> str | None:
         header = request.META.get("HTTP_AUTHORIZATION", "")
         if header.startswith("Bearer "):
-            user_id = verify_token(header[len("Bearer "):].strip())
+            token = header[len("Bearer "):].strip()
+            if token.startswith(TOKEN_PREFIX):
+                return verify_demo_token(token, request.path)
+            user_id = verify_token(token)
             if user_id:
                 return user_id
         if settings.DEV_AUTH_BYPASS:

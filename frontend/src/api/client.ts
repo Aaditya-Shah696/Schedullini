@@ -1,5 +1,6 @@
 // Fetch wrapper: attaches auth headers, raises typed ApiError on non-2xx.
 
+import { demoSession } from "../auth/demo";
 import { devUserId, getAccessToken } from "../auth/supabase";
 
 export class ApiError extends Error {
@@ -16,7 +17,9 @@ export class ApiError extends Error {
 export async function authHeaders(): Promise<Record<string, string>> {
   const headers: Record<string, string> = { "Content-Type": "application/json" };
   const token = await getAccessToken();
-  if (token) headers.Authorization = `Bearer ${token}`;
+  const demo = demoSession.get();
+  if (demo) headers.Authorization = `Bearer ${demo}`;
+  else if (token) headers.Authorization = `Bearer ${token}`;
   else if (devUserId.get()) headers["X-Dev-User-Id"] = devUserId.get()!;
   return headers;
 }
@@ -35,6 +38,7 @@ async function request<T>(method: string, path: string, body?: unknown): Promise
     /* non-JSON error body */
   }
   if (!res.ok) {
+    if (res.status === 401) demoSession.end(); // sample students expire after a day
     throw new ApiError(
       res.status,
       (data.error as string) ?? "http_error",

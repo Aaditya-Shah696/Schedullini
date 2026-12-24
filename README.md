@@ -70,6 +70,25 @@ design, the model is never mocked. Model ids default per provider
 Gemini pro flagship (`gemini-3.1-pro-preview`) needs a paid key. Every backend
 setting is documented in `backend/.env.example`.
 
+## Public demo
+
+Set `DEMO_MODE=1` on the backend and the home page offers **Try the demo**: each
+visitor gets a throwaway sample student with a solver-generated plan, can drag
+courses, switch between the 16 majors and regenerate. No sign-up, Supabase
+project or LLM key is needed, because demo sessions can only reach the planner
+and catalog, never the chat or transcript uploads. Sample students are deleted
+after `DEMO_SESSION_HOURS` (default 24).
+
+To run it locally from a seeded backend:
+
+```bash
+DJANGO_DEBUG=1 DEMO_MODE=1 python manage.py runserver 8000
+cd ../frontend && npm run dev     # leave VITE_DEV_USER_ID unset
+```
+
+A deployed copy needs its database seeded once: `migrate`, `createcachetable`,
+`seed_from_legacy`, then `load_requirements --all`.
+
 ## Testing
 
 | Suite | Command | Needs API key |

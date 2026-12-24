@@ -139,6 +139,11 @@ SUPABASE_JWT_AUDIENCE = os.environ.get("SUPABASE_JWT_AUDIENCE", "authenticated")
 # independent flags) before X-Dev-User-Id is honored.
 DEV_AUTH_BYPASS = DEBUG and DJANGO_ENV == "dev" and env_bool("DEV_AUTH_BYPASS", default=False)
 
+# Public no-sign-up demo with sample students (accounts/demo.py). Never opens
+# the chat, so it costs nothing in LLM usage.
+DEMO_MODE = env_bool("DEMO_MODE", default=False)
+DEMO_SESSION_HOURS = env_int("DEMO_SESSION_HOURS", default=24)
+
 # --- Agent -------------------------------------------------------------------
 
 # Server-side choice only (never user-facing). Supported: "gemini", "anthropic".

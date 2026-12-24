@@ -24,6 +24,14 @@ export interface EditResult {
   event_id?: number;
 }
 
+export interface GenerateResult {
+  applied: boolean;
+  plan_version: number;
+  violations: Violation[];
+  notes: string[];
+  unplaced: string[];
+}
+
 interface PlanStore {
   plan: PlanPayload | null;
   progress: ProgressPayload | null;
@@ -38,6 +46,10 @@ interface PlanStore {
   fetchProgress: () => Promise<void>;
   applyEdits: (ops: PlanOp[]) => Promise<EditResult>;
   undo: (eventId?: number) => Promise<void>;
+  /** Fill the board with the solver, no chat. A filled board throws a 428 whose body has the confirm token. */
+  generate: (confirmToken?: string) => Promise<GenerateResult>;
+  /** Forget the current student, including the offline cache. */
+  reset: () => void;
   onPlanPatch: (patch: PlanPatch) => void;
   addHighlight: (highlight: Highlight) => void;
   clearHighlights: () => void;
@@ -94,6 +106,25 @@ export const usePlanStore = create<PlanStore>((set, get) => ({
     await api.post("/api/plan/undo", { plan_version: version, event_id: eventId });
     await get().fetchPlan();
     void get().fetchProgress();
+  },
+
+  generate: async (confirmToken?: string) => {
+    const result = await api.post<GenerateResult>("/api/plan/generate", {
+      plan_version: get().plan?.plan_version,
+      confirm_token: confirmToken,
+    });
+    await get().fetchPlan();
+    void get().fetchProgress();
+    return result;
+  },
+
+  reset: () => {
+    try {
+      localStorage.removeItem(CACHE_KEY);
+    } catch {
+      /* storage blocked */
+    }
+    set({ plan: null, progress: null, progressStale: false, violations: [], highlights: [], error: null });
   },
 
   onPlanPatch: (patch: PlanPatch) => {

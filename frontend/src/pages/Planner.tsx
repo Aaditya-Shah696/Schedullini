@@ -3,11 +3,12 @@
 
 import { useEffect, useRef, useState } from "react";
 import { GoSidebarCollapse, GoSidebarExpand } from "react-icons/go";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import generatePDF from "react-to-pdf";
 import styled from "styled-components";
 
 import ToggleSwitch from "../components/ToggleSwitch";
+import DemoPanel from "../components/DemoPanel";
 import DevUserSwitcher from "../components/DevUserSwitcher";
 import Board from "../components/board/Board";
 import ChatPane from "../components/chat/ChatPane";
@@ -18,7 +19,12 @@ import { usePlanStore } from "../state/planStore";
 import { useChatStore } from "../state/chatStore";
 
 export default function Planner() {
-  const { email, signOut } = useAuth();
+  const { email, signOut, isDemo } = useAuth();
+  const navigate = useNavigate();
+  const leave = () => {
+    // home, not the sign-in page the route guard falls back to
+    void signOut().then(() => isDemo && navigate("/", { replace: true }));
+  };
   const { fetchPlan, fetchProgress } = usePlanStore();
   const resumeThread = useChatStore((s) => s.resumeThread);
   const [chatOpen, setChatOpen] = useState(true);
@@ -47,8 +53,9 @@ export default function Planner() {
     // resumes the last conversation for this user, keyed by backend user_id
     // (not email — stable, and what threads are scoped to). Zustand actions
     // are referentially stable, so this only runs once per mount.
+    if (isDemo) return; // no chat in the demo
     void api.get<{ user_id: string }>("/api/me").then((me) => resumeThread(me.user_id));
-  }, [fetchPlan, fetchProgress, resumeThread]);
+  }, [fetchPlan, fetchProgress, resumeThread, isDemo]);
 
   return (
     <Shell>
@@ -68,7 +75,7 @@ export default function Planner() {
             data-cy="mobile-tab-chat"
             aria-pressed={mobileTab === "chat"}
           >
-            Chat
+            {isDemo ? "About" : "Chat"}
           </MobileTab>
           <MobileTab
             $active={mobileTab === "board"}
@@ -80,14 +87,14 @@ export default function Planner() {
           </MobileTab>
         </MobileTabs>
         <Account>
-          <DevUserSwitcher />
+          {!isDemo && <DevUserSwitcher />}
           <span>{email}</span>
-          <SignOut onClick={() => void signOut()}>Sign out</SignOut>
+          <SignOut onClick={leave}>{isDemo ? "Exit demo" : "Sign out"}</SignOut>
         </Account>
       </TopBar>
       <Body>
         <ChatColumn $open={chatOpen} $mobileActive={mobileTab === "chat"}>
-          <ChatPane />
+          {isDemo ? <DemoPanel /> : <ChatPane />}
         </ChatColumn>
         <BoardColumn $mobileActive={mobileTab === "board"}>
           <ExportRegion ref={exportRef}>
@@ -177,6 +184,15 @@ const Account = styled.div`
   align-items: center;
   font-size: 13px;
   color: #666;
+
+  @media (max-width: 900px) {
+    > span {
+      display: none;
+    }
+    button {
+      white-space: nowrap;
+    }
+  }
 `;
 
 const SignOut = styled.button`

@@ -8,6 +8,7 @@ import styled, { css, keyframes } from "styled-components";
 import { ApiError } from "../../api/client";
 import type { CourseDetail, Violation } from "../../api/types";
 import { api } from "../../api/client";
+import { useAuth } from "../../auth/AuthContext";
 import { usePlanStore } from "../../state/planStore";
 import { useChatStore } from "../../state/chatStore";
 import AddCourseModal from "./AddCourseModal";
@@ -23,7 +24,7 @@ interface BoardProps {
 }
 
 export default function Board({ showReqs, onExport, exporting }: BoardProps) {
-  const { plan, loading, violations, highlights, applyEdits, undo, error, fetchPlan } = usePlanStore();
+  const { plan, loading, violations, highlights, applyEdits, undo, generate, error, fetchPlan } = usePlanStore();
   const sendToChat = useChatStore((s) => s.send);
   const [addTerm, setAddTerm] = useState<string | null>(null);
   const [detail, setDetail] = useState<CourseDetail | null>(null);
@@ -31,6 +32,33 @@ export default function Board({ showReqs, onExport, exporting }: BoardProps) {
   // soft violations from the edit just applied — distinct from `violations`
   // above (whole-board state used for per-card badges)
   const [editViolations, setEditViolations] = useState<Violation[] | null>(null);
+
+  const { isDemo } = useAuth();
+  const [generating, setGenerating] = useState(false);
+  // set while asking whether to replace a board that already has courses
+  const [replaceToken, setReplaceToken] = useState<string | null>(null);
+  const [notes, setNotes] = useState<string[]>([]);
+
+  const handleGenerate = async (confirmToken?: string) => {
+    setGenerating(true);
+    setReplaceToken(null);
+    setEditViolations(null);
+    try {
+      const result = await generate(confirmToken);
+      setNotes(result.notes);
+    } catch (e) {
+      if (e instanceof ApiError && e.code === "confirmation_required") {
+        setReplaceToken(String(e.body.token));
+      } else if (e instanceof ApiError && e.code === "version_conflict") {
+        await fetchPlan();
+        flash("Plan changed elsewhere — refreshed.");
+      } else {
+        flash((e as Error).message);
+      }
+    } finally {
+      setGenerating(false);
+    }
+  };
 
   const flash = (message: string) => {
     setToast(message);
@@ -110,6 +138,9 @@ export default function Board({ showReqs, onExport, exporting }: BoardProps) {
         <Btn onClick={onExport} disabled={exporting} data-cy="export-pdf">
           {exporting ? "Exporting…" : "Export to PDF"}
         </Btn>
+        <BtnSecondary onClick={() => void handleGenerate()} disabled={generating} data-cy="generate">
+          {generating ? "Planning…" : "Generate plan"}
+        </BtnSecondary>
         <BtnSecondary onClick={() => void handleUndo()} data-cy="undo">
           Undo last change
         </BtnSecondary>
@@ -118,6 +149,29 @@ export default function Board({ showReqs, onExport, exporting }: BoardProps) {
         {loading && <RefreshingPill data-cy="refreshing-pill">refreshing…</RefreshingPill>}
       </Toolbar>
       {toast && <Toast data-cy="toast">{toast}</Toast>}
+      {replaceToken && (
+        <ViolationBanner role="alertdialog" aria-label="Replace this plan?" data-cy="replace-confirm">
+          <span>Replace every future term with a new plan? You can undo it afterwards.</span>
+          <BannerActions>
+            <FixBtn onClick={() => void handleGenerate(replaceToken)} data-cy="replace-accept">
+              Replace plan
+            </FixBtn>
+            <FixBtn onClick={() => setReplaceToken(null)}>Keep mine</FixBtn>
+          </BannerActions>
+        </ViolationBanner>
+      )}
+      {notes.length > 0 && (
+        <Notes data-cy="plan-notes">
+          <summary>
+            {notes.length} {notes.length === 1 ? "note" : "notes"} about this plan
+          </summary>
+          <ul>
+            {notes.map((n) => (
+              <li key={n}>{n}</li>
+            ))}
+          </ul>
+        </Notes>
+      )}
       {editViolations && (
         <ViolationBanner role="alert" data-cy="violation-banner">
           <ul>
@@ -126,7 +180,7 @@ export default function Board({ showReqs, onExport, exporting }: BoardProps) {
             ))}
           </ul>
           <BannerActions>
-            <FixBtn
+            {!isDemo && <FixBtn
               onClick={() => {
                 const detail = editViolations.map((v) => v.detail).join("; ");
                 void sendToChat(`Fix these on my board: ${detail}`);
@@ -135,7 +189,7 @@ export default function Board({ showReqs, onExport, exporting }: BoardProps) {
               data-cy="fix-violations"
             >
               Ask the advisor to fix
-            </FixBtn>
+            </FixBtn>}
             <DismissBannerBtn onClick={() => setEditViolations(null)} aria-label="Dismiss">
               ×
             </DismissBannerBtn>
@@ -158,8 +212,7 @@ export default function Board({ showReqs, onExport, exporting }: BoardProps) {
           ))}
           {plan.terms.length === 0 && (
             <Empty>
-              Your board is empty. Ask the advisor to generate a plan, or add a
-              term's courses with the + button once terms exist.
+              Your board is empty. Press “Generate plan”, or add a term's courses with the + button once terms exist.
             </Empty>
           )}
         </Grid>
@@ -194,6 +247,7 @@ const Wrapper = styled.div`
 
 const Toolbar = styled.div`
   display: flex;
+  flex-wrap: wrap;
   gap: 10px;
   align-items: center;
 `;
@@ -210,6 +264,7 @@ const Btn = styled.button`
   transition: all 0.2s;
   border: none;
   font-family: inherit;
+  white-space: nowrap;
 
   &:hover {
     box-shadow: 0 5px 20px rgba(0, 0, 0, 0.15);
@@ -308,6 +363,19 @@ const ViolationBanner = styled.div`
 
   ul {
     margin: 0;
+    padding-left: 18px;
+  }
+`;
+
+const Notes = styled.details`
+  font-size: 13px;
+  color: #555;
+
+  summary {
+    cursor: pointer;
+  }
+  ul {
+    margin: 6px 0 0;
     padding-left: 18px;
   }
 `;
