@@ -272,3 +272,29 @@ def test_total_credits_reached_or_shortfall_reported(cs_major):
         assert generated["credits_short"] == 0
     else:
         assert generated["credits_short"] == pytest.approx(req_total - total, abs=0.5)
+
+
+# --- every curated major ------------------------------------------------------
+
+
+def test_every_major_gets_a_complete_full_time_four_year_plan(real_catalog):
+    """A new student in any curated major gets every requirement, in order,
+    with no part-time semester. CS + Mathematics used to lose CS 450, whose
+    prerequisite MATH 285 is not itself a listed requirement."""
+    from catalog.models import RequirementSet
+    from planning.engine import CatalogIndex
+    from planning.generator import GenerationRequest, generate_plan
+    from planning.validator import BoardState
+
+    catalog = CatalogIndex.from_db()
+    failures = {}
+    req_sets = RequirementSet.objects.select_related("major")
+    assert req_sets.count() >= 16
+    for req_set in req_sets:
+        engine = engine_for(req_set, catalog)
+        result = generate_plan(engine, GenerationRequest(start_term="Fall 2026", grad_term="Spring 2030"))
+        state = BoardState(planned=result["terms"], today_term="Fall 2026")
+        problems = [v.detail for v in validate_board(state, engine)] + result["unplaced"]
+        if problems or result["engine"] != "cpsat":
+            failures[req_set.major.name] = (result["engine"], problems)
+    assert failures == {}

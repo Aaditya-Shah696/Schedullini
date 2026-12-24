@@ -4,7 +4,7 @@
 RequirementEngine, then places them. Placement strategy:
 
 - CP-SAT (planning/cpsat.py) when OR-Tools is available — prereq precedence,
-  coreq same-or-earlier, credit bands, offering patterns, soft objectives, and
+  coreq same-or-earlier, credit cap and minimum, offering patterns, soft objectives, and
   unsat-core infeasibility explanations.
 - Greedy fallback otherwise (or when the solver times out): topological-ish
   placement honoring prereqs and credit caps, alternating major/gened.
@@ -97,6 +97,62 @@ def select_courses(engine: RequirementEngine, req: GenerationRequest) -> tuple[l
                 )
 
     return selected, suggestions
+
+
+def add_missing_prereqs(
+    engine: RequirementEngine, taken: set[str], selected: list[str]
+) -> tuple[list[str], list[str]]:
+    """Prerequisites and corequisites that `selected` needs but no requirement
+    lists (e.g. MATH 285 for CS 450). Without them the course can't be placed.
+
+    Returns (extra_codes, suggestions). Each unmet OR-group is filled by the
+    member that adds the fewest credits, counting its own prerequisites. A
+    group nothing in the catalog can fill is left alone, and the course then
+    shows up as unplaced.
+    """
+    catalog = engine.catalog
+
+    def unmet(code: str, have: set[str], visiting: frozenset[str] = frozenset()) -> list[list[str]]:
+        # A course can sit beside its corequisite, so `code` and the courses
+        # that led here count for those. They can't also come before it.
+        return engine.unmet_prereq_groups(code, have - visiting - {code}) + engine.unmet_coreq_groups(
+            code, have | visiting | {code}
+        )
+
+    def chain(code: str, have: set[str], visiting: frozenset[str]) -> list[str] | None:
+        """`code` plus everything it still needs, or None if unreachable."""
+        if catalog.get(code) is None or code in visiting:
+            return None
+        added = [code]
+        for group in unmet(code, have, visiting):
+            if engine.expand_taken(added[1:]) & set(group):
+                continue  # filled by an earlier group's chain
+            best = cheapest(group, have | set(added), visiting | {code})
+            if best is None:
+                return None
+            added += best
+        return added
+
+    def cheapest(group: list[str], have: set[str], visiting: frozenset[str]) -> list[str] | None:
+        chains = [c for m in sorted(group) if (c := chain(m, have, visiting)) is not None]
+        return min(chains, key=lambda c: (sum(catalog.credits_of(x) for x in c), c), default=None)
+
+    have = taken | set(selected)
+    extra: list[str] = []
+    suggestions: list[str] = []
+    for code in selected:
+        added_here: list[str] = []
+        for group in unmet(code, have):
+            if engine.expand_taken(added_here) & set(group):
+                continue
+            added = cheapest(group, have, frozenset({code}))
+            if added is None:
+                continue
+            extra += added
+            added_here += added
+            have |= set(added)
+            suggestions.append(f"Added {', '.join(sorted(added))}: needed before or alongside {code}.")
+    return extra, suggestions
 
 
 def place_greedy(
@@ -202,6 +258,9 @@ def generate_plan(engine: RequirementEngine, req: GenerationRequest) -> dict:
     taken = set(req.completed)
     for codes in req.locked_placements.values():
         taken |= set(codes)
+    prereqs, prereq_notes = add_missing_prereqs(engine, taken, selected)
+    selected = selected + prereqs
+    suggestions += prereq_notes
     total_target = req.total_credits or engine.req_set.total_credits
     claimed = taken | set(selected)
     credits_short = round(max(0.0, total_target - engine.total_taken_credits(claimed)), 2)
@@ -242,6 +301,10 @@ def generate_plan(engine: RequirementEngine, req: GenerationRequest) -> dict:
             f"Plan reaches {total_placed:g} of {total_target:g} required credits "
             f"({credits_short:g} short); add free electives to close the gap."
         )
+    for term, codes in result["terms"].items():
+        load = engine.total_taken_credits(codes)
+        if load < req.min_credits and not term.startswith("Summer"):
+            suggestions.append(f"{term} has {load:g} credits, below the {req.min_credits:g}-credit minimum.")
     for code in result.get("unplaced", []):
         suggestions.append(f"Could not place {code} before graduation; consider extending or overloading.")
     for reason in result.get("infeasible", []):

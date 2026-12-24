@@ -3,13 +3,17 @@
 Booleans x[course, term]. Hard constraints, each registered under an
 assumption literal so an UNSAT verdict yields a readable unsat core:
 
-- each selected course placed exactly once (drop-allowed relaxed to <= 1)
-- prereq precedence (every enforceable OR-group satisfied strictly earlier)
-- coreq same-or-earlier
-- per-term credit band
+- each selected course placed at most once
+- prereq precedence (every enforceable OR-group satisfied strictly earlier,
+  by a listed course or a declared equivalent)
+- coreq same-or-earlier (likewise)
+- per-term credit cap
 - offering patterns (only where typically offered, when known)
 
-Objective: maximize placements, prefer higher-GPA geneds, smooth loads.
+Objective, in order: place every course, then keep each fall/spring term at
+or above the credit minimum until the last course is placed, then smooth
+loads. The minimum is soft, as in the validator: the credits left may simply
+not fill every term.
 """
 
 from __future__ import annotations
@@ -25,6 +29,11 @@ if TYPE_CHECKING:  # pragma: no cover
 from ortools.sat.python import cp_model  # ImportError caught by caller
 
 SOLVE_TIMEOUT_SECONDS = 20.0
+
+# Penalties. Credits are in tenths, so a missing credit costs 30 and an
+# overload credit 10.
+SHORTFALL_WEIGHT = 3
+LIGHT_TERM_WEIGHT = 20  # one light term beats several slightly light ones
 
 
 def solve(engine: RequirementEngine, req: GenerationRequest, selected: list[str]) -> dict:
@@ -65,14 +74,19 @@ def solve(engine: RequirementEngine, req: GenerationRequest, selected: list[str]
     # place_greedy's taken_before seeding).
     locked_codes = {c for codes in req.locked_placements.values() for c in codes}
     completed_expanded = engine.expand_taken(set(req.completed) | locked_codes)
+
+    def planned_members(group: tuple[str, ...]) -> list[str]:
+        """Courses being placed that satisfy `group`, directly or as a
+        declared equivalent (same rule as engine.prereqs_met)."""
+        return [m for m in courses if not engine.equivalents(m).isdisjoint(group)]
+
     for c in courses:
         info = catalog.get(c)
         for group in info.prereqs:
-            members = [m for m in group if catalog.get(m)]
             satisfied_by_completed = any(m in completed_expanded for m in group)
             if satisfied_by_completed:
                 continue
-            in_plan_members = [m for m in members if m in placed]
+            in_plan_members = planned_members(group)
             lit = assume(f"prerequisite of {c}: needs one of {' / '.join(group)}")
             if not in_plan_members:
                 # Unsatisfiable unless the course is simply not placed.
@@ -86,7 +100,7 @@ def solve(engine: RequirementEngine, req: GenerationRequest, selected: list[str]
         for group in info.coreqs:
             if any(m in completed_expanded for m in group):
                 continue
-            coreq_members = [m for m in group if m in placed]
+            coreq_members = planned_members(group)
             lit = assume(f"corequisite of {c}: needs one of {' / '.join(group)}")
             if not coreq_members:
                 model.Add(placed[c] == 0).OnlyEnforceIf(lit)
@@ -100,31 +114,55 @@ def solve(engine: RequirementEngine, req: GenerationRequest, selected: list[str]
                 )
                 model.Add(same_or_earlier >= x[(c, t)]).OnlyEnforceIf(lit)
 
-    # Per-term credit band (x10 scale for half-credit precision).
-    max_c = int(req.max_credits * 10)
-    lit_band = assume(f"per-term credit cap of {req.max_credits:g}")
-    for t in terms:
-        load = sum(int(catalog.credits_of(c) * 10) * x[(c, t)] for c in courses)
-        locked_load = int(sum(catalog.credits_of(c) for c in req.locked_placements.get(t, [])) * 10)
-        model.Add(load + locked_load <= max_c).OnlyEnforceIf(lit_band)
+    # Per-term load, including locked courses (x10 scale for half-credit precision).
+    def tenths(credits: float) -> int:
+        return round(credits * 10)
 
-    # Objective: place everything (heavily weighted), prefer easy geneds, smooth loads.
-    place_reward = []
-    for c in courses:
-        info = catalog.get(c)
-        weight = 1000
-        if info.geneds and info.avg_gpa:
-            weight += int(info.avg_gpa * 10)
-        place_reward.append(weight * placed[c])
-    # Smoothness: penalize deviation above a soft target load.
-    soft_target = int(min(req.max_credits, 16) * 10)
-    overloads = []
+    max_c = tenths(req.max_credits)
+    load = {
+        t: sum(tenths(catalog.credits_of(c)) * x[(c, t)] for c in courses)
+        + tenths(sum(catalog.credits_of(c) for c in req.locked_placements.get(t, [])))
+        for t in terms
+    }
+    lit_cap = assume(f"per-term credit cap of {req.max_credits:g}")
     for t in terms:
-        load = sum(int(catalog.credits_of(c) * 10) * x[(c, t)] for c in courses)
+        model.Add(load[t] <= max_c).OnlyEnforceIf(lit_cap)
+
+    # Smoothness: penalize load above a soft target.
+    soft_target = min(max_c, 160)
+    penalties = []
+    worst_penalty = 0
+    for t in terms:
         over = model.NewIntVar(0, 10000, f"over_{t}")
-        model.Add(over >= load - soft_target)
-        overloads.append(over)
-    model.Maximize(sum(place_reward) - sum(overloads))
+        model.Add(over >= load[t] - soft_target)
+        penalties.append(over)
+        worst_penalty += max_c - soft_target
+
+    # Minimum credits: applies to every fall/spring term up to the last one
+    # used, so a student can finish early but not sit out a term midway.
+    min_c = min(tenths(req.min_credits), max_c)
+    for i, t in enumerate(terms):
+        if min_c <= 0 or seasons[t] == "summer":
+            continue
+        needed = model.NewBoolVar(f"needed_{t}")
+        if any(req.locked_placements.get(t2) for t2 in terms[i:]):
+            model.Add(needed == 1)
+        for c in courses:
+            model.Add(sum(x[(c, t2)] for t2 in terms[i:]) <= needed)
+        light = model.NewBoolVar(f"light_{t}")
+        short = model.NewIntVar(0, min_c, f"short_{t}")
+        model.Add(short >= min_c * needed - load[t])
+        model.Add(short <= min_c * light)
+        penalties += [SHORTFALL_WEIGHT * short, LIGHT_TERM_WEIGHT * light]
+        worst_penalty += SHORTFALL_WEIGHT * min_c + LIGHT_TERM_WEIGHT
+
+    # Placing a course outweighs every penalty combined; among courses that
+    # compete for the last seat, prefer easier geneds.
+    easy_bonus = {
+        c: int(info.avg_gpa * 10) if (info := catalog.get(c)).geneds and info.avg_gpa else 0 for c in courses
+    }
+    place_weight = worst_penalty + sum(easy_bonus.values()) + 1
+    model.Maximize(sum((place_weight + easy_bonus[c]) * placed[c] for c in courses) - sum(penalties))
 
     solver = cp_model.CpSolver()
     solver.parameters.max_time_in_seconds = SOLVE_TIMEOUT_SECONDS
