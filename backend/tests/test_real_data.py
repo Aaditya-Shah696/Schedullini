@@ -165,7 +165,7 @@ def test_elective_split_between_tech_and_advanced_electives(cs_major):
     course may appear as a candidate for either."""
     cs4xx = list(
         Course.objects.filter(subject="CS", number__gte=400, number__lt=500)
-        .exclude(number__in=[421, 491, 497, 499])
+        .exclude(number__in=[400, 401, 402, 403, 421, 491, 497, 499])
         .order_by("number")
         .values_list("code", flat=True)[:8]
     )
@@ -294,6 +294,8 @@ def test_every_major_gets_a_complete_full_time_four_year_plan(real_catalog):
         engine = engine_for(req_set, catalog)
         result = generate_plan(engine, GenerationRequest(start_term="Fall 2026", grad_term="Spring 2030"))
         state = BoardState(planned=result["terms"], today_term="Fall 2026")
+        accelerator_only = {"CS 400", "CS 401", "CS 402", "CS 403"} & state.planned_codes()
+        assert not accelerator_only, req_set.major.name
         problems = [v.detail for v in validate_board(state, engine)] + result["unplaced"]
         if problems or result["engine"] != "cpsat":
             failures[req_set.major.name] = (result["engine"], problems)

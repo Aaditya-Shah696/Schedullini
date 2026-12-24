@@ -61,7 +61,8 @@ requirements:
       subject: CS
       level_gte: 400
       level_lt: 500
-      exclude: [CS 421, CS 491, CS 497, CS 499]
+      # CS 400-403 are only open to the Illinois Computing Accelerator (non-majors).
+      exclude: [CS 400, CS 401, CS 402, CS 403, CS 421, CS 491, CS 497, CS 499]
     unmodeled: >-
       At least one technical elective must be a 4-credit "project" course
       (a 400-level course with a substantial lab/project component). Focus-area
@@ -76,7 +77,8 @@ requirements:
       level_gte: 400
       level_lt: 500
       include: [CS 397]
-      exclude: [CS 421, CS 491, CS 497, CS 499]
+      # CS 400-403 are only open to the Illinois Computing Accelerator (non-majors).
+      exclude: [CS 400, CS 401, CS 402, CS 403, CS 421, CS 491, CS 497, CS 499]
     unmodeled: >-
       Must be taken for a letter grade; the engine doesn't track grading
       basis. Distinct from courses used for technical electives (enforced —
