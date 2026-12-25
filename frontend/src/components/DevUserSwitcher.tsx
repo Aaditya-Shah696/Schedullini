@@ -5,7 +5,7 @@ import { useEffect, useRef, useState, type RefObject } from "react";
 import styled from "styled-components";
 
 import { useAuth } from "../auth/AuthContext";
-import { devUserId } from "../auth/supabase";
+import { devUserId, isLocalApp } from "../auth/supabase";
 import { useModalBehavior } from "../hooks/useModalBehavior";
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -15,7 +15,7 @@ export default function DevUserSwitcher() {
   const [open, setOpen] = useState(false);
   const wrapRef = useRef<HTMLDivElement>(null);
 
-  if (!devBypassEnabled) return null;
+  if (!devBypassEnabled || isLocalApp) return null;
 
   return (
     <Wrap ref={wrapRef}>

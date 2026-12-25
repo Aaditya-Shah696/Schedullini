@@ -33,6 +33,9 @@ BASE_ENV_KEYS = [
     "TRUSTED_PROXY_COUNT",
 ]
 
+# .env.example lists these with nothing after the "=".
+BLANK_IN_EXAMPLE = ["DATABASE_URL", "MEDIA_ROOT", "CACHE_URL", "GEMINI_API_KEY", "AGENT_MODEL", "SPA_DIST_DIR"]
+
 PROBE = """
 import django
 django.setup()
@@ -40,6 +43,9 @@ import json
 from django.conf import settings
 print(json.dumps({
     "DEBUG": settings.DEBUG,
+    "DB_ENGINE": settings.DATABASES["default"]["ENGINE"],
+    "MEDIA_ROOT": str(settings.MEDIA_ROOT),
+    "GEMINI_API_KEY": settings.GEMINI_API_KEY,
     "DJANGO_ENV": settings.DJANGO_ENV,
     "TRUSTED_PROXY_COUNT": settings.TRUSTED_PROXY_COUNT,
     "DEV_AUTH_BYPASS": settings.DEV_AUTH_BYPASS,
@@ -184,3 +190,12 @@ def test_sqlite_transactions_that_read_then_write_can_overlap(tmp_path):
 
     with ThreadPoolExecutor(5) as pool:
         list(pool.map(visit, range(10)))
+
+
+def test_blank_lines_from_env_example_mean_the_defaults():
+    result = run_with_env({"DJANGO_DEBUG": "1", "GOOGLE_API_KEY": "g", **dict.fromkeys(BLANK_IN_EXAMPLE, "")})
+    assert result.returncode == 0, result.stderr
+    values = json.loads(result.stdout)
+    assert values["DB_ENGINE"].endswith("sqlite3")
+    assert values["MEDIA_ROOT"].endswith("/media")
+    assert values["GEMINI_API_KEY"] == "g"

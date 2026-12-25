@@ -24,7 +24,8 @@ export default function Login() {
             This deployment has no Supabase project configured, and no local dev bypass either.
           </p>
           <Notice>
-            For local development, set <code>VITE_DEV_USER_ID</code> in <code>.env.local</code> and run
+            To use the app on your own computer, start it with <code>./start.sh</code>. For development, set{" "}
+            <code>VITE_DEV_USER_ID</code> in <code>.env.local</code> and run
             the backend with <code>DEV_AUTH_BYPASS=1</code>. In production, set{" "}
             <code>VITE_SUPABASE_URL</code> and <code>VITE_SUPABASE_ANON_KEY</code>.
           </Notice>

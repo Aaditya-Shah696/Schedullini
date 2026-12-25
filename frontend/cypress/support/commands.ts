@@ -13,10 +13,21 @@ const apiHeaders = () => ({
   "X-Dev-User-Id": Cypress.env("DEV_USER_ID") as string,
 });
 
-/** Reset the dev user's board via the same manual-edits API the UI uses.
- * Does not touch completed courses — those are records, not editable. */
+/** Reset the dev user: the details the specs expect, and an empty board. */
 Cypress.Commands.add("resetPlan", () => {
   const api = Cypress.env("API_URL") as string;
+  cy.request({
+    method: "POST",
+    url: `${api}/api/me`,
+    headers: apiHeaders(),
+    body: {
+      major: "Computer Science",
+      start_term: "Fall 2026",
+      grad_term: "Spring 2030",
+      max_credits: 18,
+      completed: { "CS 124": "Spring 2026", "MATH 221": "" },
+    },
+  });
   cy.request({ url: `${api}/api/plan`, headers: apiHeaders() }).then((resp) => {
     const terms = (resp.body.terms as PlanTerm[]) ?? [];
     const ops = terms
@@ -31,6 +42,15 @@ Cypress.Commands.add("resetPlan", () => {
     })
       .its("status")
       .should("eq", 200);
+  });
+});
+
+/** Make the page think the server has, or lacks, a key for the AI advisor. */
+Cypress.Commands.add("advisorKey", (present: boolean) => {
+  cy.intercept("GET", "**/api/me", (req) => {
+    req.continue((res) => {
+      res.body.chat_available = present;
+    });
   });
 });
 
@@ -71,6 +91,7 @@ declare global {
   namespace Cypress {
     interface Chainable {
       resetPlan(): Chainable<void>;
+      advisorKey(present: boolean): Chainable<void>;
       dndDrag(targetSelector: string): Chainable<void>;
     }
   }

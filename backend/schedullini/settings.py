@@ -97,8 +97,8 @@ TEMPLATES = [
 # DATABASE_URL selects Postgres; falls back to SQLite for local dev/CI.
 
 DATABASES = {
-    "default": dj_database_url.config(
-        default=f"sqlite:///{BASE_DIR / 'db.sqlite3'}",
+    "default": dj_database_url.parse(
+        env_str("DATABASE_URL", default=f"sqlite:///{BASE_DIR / 'db.sqlite3'}"),
         conn_max_age=env_int("DB_CONN_MAX_AGE", default=60),
     )
 }
@@ -132,7 +132,7 @@ STATIC_ROOT = BASE_DIR / "staticfiles"
 WHITENOISE_ROOT = os.environ.get("SPA_DIST_DIR") or None  # frontend dist/ mounted at /
 WHITENOISE_INDEX_FILE = True
 
-MEDIA_ROOT = Path(os.environ.get("MEDIA_ROOT", BASE_DIR / "media"))
+MEDIA_ROOT = Path(env_str("MEDIA_ROOT", default=str(BASE_DIR / "media")))
 
 # --- Supabase auth -----------------------------------------------------------
 # Either a JWKS URL (asymmetric keys) or the legacy HS256 JWT secret.
@@ -143,7 +143,7 @@ SUPABASE_JWKS_URL = os.environ.get(
     f"{SUPABASE_URL}/auth/v1/.well-known/jwks.json" if SUPABASE_URL else "",
 )
 SUPABASE_JWT_SECRET = os.environ.get("SUPABASE_JWT_SECRET", "")
-SUPABASE_JWT_AUDIENCE = os.environ.get("SUPABASE_JWT_AUDIENCE", "authenticated")
+SUPABASE_JWT_AUDIENCE = env_str("SUPABASE_JWT_AUDIENCE", default="authenticated")
 
 # Local-dev-only: requires DEBUG + DJANGO_ENV=dev + explicit opt-in (three
 # independent flags) before X-Dev-User-Id is honored.
@@ -158,14 +158,14 @@ DEMO_SESSION_HOURS = env_int("DEMO_SESSION_HOURS", default=24)
 
 # Server-side choice only (never user-facing). Supported: "gemini", "anthropic".
 # Missing key for the selected provider fails loudly.
-LLM_PROVIDER = os.environ.get("LLM_PROVIDER", "gemini")
+LLM_PROVIDER = env_str("LLM_PROVIDER", default="gemini")
 
 ANTHROPIC_API_KEY = os.environ.get("ANTHROPIC_API_KEY", "")
-GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", os.environ.get("GOOGLE_API_KEY", ""))
+GEMINI_API_KEY = env_str("GEMINI_API_KEY", default=env_str("GOOGLE_API_KEY", default=""))
 
 AGENT_MODEL = os.environ.get("AGENT_MODEL", "")  # "" -> selected provider's default
 AGENT_SIDE_MODEL = os.environ.get("AGENT_SIDE_MODEL", "")  # "" -> provider default side model
-AGENT_EFFORT = os.environ.get("AGENT_EFFORT", "high")
+AGENT_EFFORT = env_str("AGENT_EFFORT", default="high")
 AGENT_MAX_ITERATIONS = env_int("AGENT_MAX_ITERATIONS", default=12)
 AGENT_MAX_TOKENS = env_int("AGENT_MAX_TOKENS", default=8192)
 AGENT_CONTEXT_EDIT_AFTER_TURNS = env_int("AGENT_CONTEXT_EDIT_AFTER_TURNS", default=30)
@@ -199,6 +199,8 @@ LOGGING = {
     "formatters": {"json": {"()": "core.logging.JsonFormatter"}},
     "handlers": {"console": {"class": "logging.StreamHandler", "formatter": "json"}},
     "root": {"handlers": ["console"], "level": env_str("LOG_LEVEL", default="INFO")},
+    # Django's own console handler would print each of its messages a second time.
+    "loggers": {"django": {"handlers": [], "level": env_str("LOG_LEVEL", default="INFO")}},
 }
 
 # Rate limits/budgets need a shared cache; LocMemCache is per-process.

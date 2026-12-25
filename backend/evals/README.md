@@ -109,7 +109,7 @@ shown at the top of each model section, so a regression can be traced to its cau
 
 Baselines are only ever changed by a human commit.
 
-1. Run the suite with repeats (or download `eval-results.json` from a nightly artifact).
+1. Run the suite with repeats (or download `eval-results.json` from a `live-evals.yml` run).
 2. Promote it:
    `python manage.py run_evals --compare eval-results.json --baseline evals/baselines --update-baseline`.
    This merges per model: scenarios in the file replace their baseline entries, other scenarios are
@@ -119,7 +119,7 @@ Baselines are only ever changed by a human commit.
    scenario. Fix broken scenarios before you baseline them.
 4. Commit.
 
-Nightly CI can build the candidate for you: dispatch `nightly live suite + evals` with
+GitHub Actions can build the candidate for you: run `live suite + evals (paid, manual)` with
 `update_baseline: true`, then download the `candidate-baselines-*` artifact.
 
 A model with no baseline file gates on any failing scenario until one is committed.
@@ -169,7 +169,7 @@ Never hand-write one from scratch.
 |---|---|
 | `ci.yml` → backend | `run_evals --validate` against the seeded catalog, plus the deterministic suite with `--cov=evals --cov-fail-under=90` |
 | `ci.yml` → `live-agent-smoke` (PR label `agent`) | Live integration tests plus `run_evals --tag smoke --models claude-opus-4-8 --baseline evals/baselines` |
-| `nightly-live.yml` → evals | Full suite, cross-provider, with repeats, gated on baselines. Uploads results, report, and transcripts. Optionally uploads candidate baselines |
+| `live-evals.yml` (manual) → evals | Full suite, cross-provider, with repeats, gated on baselines. Uploads results, report, and transcripts. Optionally uploads candidate baselines |
 
 ## Cost
 

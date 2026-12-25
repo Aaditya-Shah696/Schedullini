@@ -28,7 +28,9 @@ function change(token: string | null) {
 export const demoSession = {
   get: () => current,
   start: (token: string) => change(token),
-  end: () => change(null),
+  end: () => {
+    if (current) change(null);
+  },
   subscribe(fn: () => void): () => void {
     listeners.add(fn);
     return () => listeners.delete(fn);

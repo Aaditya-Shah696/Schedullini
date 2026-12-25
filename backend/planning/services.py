@@ -436,7 +436,7 @@ def generate_into_plan(
     profile = get_or_create_profile(user_id)
     constraints = constraints or {}
     if not profile.grad_term or not profile.start_term:
-        raise MalformedInput("profile needs start_term and grad_term before generating")
+        raise MalformedInput("set the first term to plan and the graduation term before generating a plan")
 
     req_set, _fallback = requirement_set_for(profile)
     plan = get_active_plan(user_id)

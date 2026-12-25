@@ -23,7 +23,7 @@ export default function RequirementsSidebar() {
     return (
       <Container>
         <Title>Requirements</Title>
-        <Hint>Set your major in chat to see live degree progress.</Hint>
+        <Hint>Save your details to see live degree progress.</Hint>
       </Container>
     );
   }

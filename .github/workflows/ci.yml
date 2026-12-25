@@ -85,15 +85,31 @@ jobs:
         run: |
           docker run --rm -e DJANGO_DEBUG=1 schedullini:ci python manage.py check
           docker run --rm schedullini:ci sh -c '! command -v java'
-      - name: demo image starts ready to use
-        run: |
-          docker build -t schedullini:demo --target demo -f Dockerfile .
-          docker run -d --name demo -p 8000:8000 -e DJANGO_SECRET_KEY=ci schedullini:demo
-          curl -fsS --retry 20 --retry-delay 1 --retry-all-errors -H 'X-Forwarded-Proto: https' localhost:8000/healthz
-          curl -fsS -H 'X-Forwarded-Proto: https' localhost:8000/api/demo | grep 'Computer Science + Mathematics'
+
+  # The README's way of running the app, from a clean checkout.
+  start:
+    name: start.sh on a clean machine
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: |
+          NO_OPEN=1 ./start.sh &
+          curl -fsS --retry 100 --retry-delay 3 --retry-all-errors http://127.0.0.1:8000/healthz
+          curl -fsS http://127.0.0.1:8000/planner | grep '<div id="root">'
+          curl -fsS -H 'X-Dev-User-Id: 11111111-1111-4111-8111-111111111111' http://127.0.0.1:8000/api/catalog/majors | grep 'Computer Science'
 
   # Live agent suite on PRs labeled `agent` — real-provider smoke subset.
-  # Missing key fails the job (never silently skipped). Full run: nightly-live.yml.
+  # Missing key fails the job (never silently skipped). Full run: live-evals.yml.
   live-agent-smoke:
     name: live agent smoke (label `agent`)
     if: contains(github.event.pull_request.labels.*.name, 'agent')

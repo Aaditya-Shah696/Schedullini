@@ -3,7 +3,8 @@ import { Link, useNavigate } from "react-router-dom";
 import styled, { css } from "styled-components";
 
 import { DEFAULT_DEMO_MAJOR, fetchDemoInfo, startDemo } from "../auth/startDemo";
-import { supabase } from "../auth/supabase";
+import { demoSession } from "../auth/demo";
+import { devUserId, supabase } from "../auth/supabase";
 
 export default function Home() {
   const navigate = useNavigate();
@@ -31,21 +32,30 @@ export default function Home() {
     <Main>
       <h1>Schedullini</h1>
       <p>
-        Your degree, planned in conversation. Tell the advisor what you want —
-        it builds the semesters, checks every prerequisite and requirement, and
-        keeps your board in sync while you talk.
+        Plan your Illinois degree. Enter your major and the courses you've
+        finished, and it fills in the remaining semesters and checks
+        prerequisites, credit limits and requirements as you move things around.
       </p>
       {/* hidden until we know which buttons apply, so they don't swap under the cursor */}
       <BtnGroup style={{ visibility: demoOn === null ? "hidden" : "visible" }}>
-        {demoOn ? (
-          <DemoBtn type="button" onClick={() => void tryDemo()} disabled={starting} data-cy="try-demo">
+        {(devUserId.enabled || !demoOn) && (
+          <BtnLink to="/planner" onClick={() => demoSession.end()}>
+            Open my planner
+          </BtnLink>
+        )}
+        {demoOn && (
+          <DemoBtn
+            type="button"
+            onClick={() => void tryDemo()}
+            disabled={starting}
+            $secondary={devUserId.enabled}
+            data-cy="try-demo"
+          >
             {starting ? "Starting…" : "Try the demo"}
           </DemoBtn>
-        ) : (
-          <BtnLink to="/planner">Open my planner</BtnLink>
         )}
-        {/* a demo-only deployment has no accounts to sign in to */}
-        {(supabase || !demoOn) && <BtnLinkSecondary to="/login">Sign in</BtnLinkSecondary>}
+        {/* a demo-only or local copy has no accounts to sign in to */}
+        {!devUserId.enabled && (supabase || !demoOn) && <BtnLinkSecondary to="/login">Sign in</BtnLinkSecondary>}
       </BtnGroup>
       {demoOn && <Hint>The demo uses a sample student. No sign-up needed.</Hint>}
       {error && <Hint role="alert">{error}</Hint>}
@@ -83,8 +93,15 @@ const BtnLink = styled(Link)`
   ${button}
 `;
 
-const DemoBtn = styled.button`
+const secondary = css`
+  background-color: #fff;
+  color: #cc4c04;
+  border: 1px solid #ff5f05;
+`;
+
+const DemoBtn = styled.button<{ $secondary: boolean }>`
   ${button}
+  ${(p) => p.$secondary && secondary}
 `;
 
 const Hint = styled.small`
@@ -94,9 +111,7 @@ const Hint = styled.small`
 `;
 
 const BtnLinkSecondary = styled(BtnLink)`
-  background-color: #fff;
-  color: #cc4c04;
-  border: 1px solid #ff5f05;
+  ${secondary}
 `;
 
 const BtnGroup = styled.div`

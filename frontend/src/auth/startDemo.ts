@@ -22,7 +22,6 @@ export async function fetchDemoInfo(): Promise<DemoInfo> {
 /** Start over as a new sample student in `major`, with a generated plan. */
 export async function startDemo(major: string): Promise<void> {
   const { token } = await api.post<{ token: string }>("/api/demo", { major });
-  usePlanStore.getState().reset();
   demoSession.start(token);
   await usePlanStore.getState().generate();
 }

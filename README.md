@@ -1,15 +1,57 @@
 # Schedullini
 
-An agentic degree-planning assistant for University of Illinois students. An
-LLM-powered advisor (model-agnostic — Gemini by default, Anthropic optional)
-converses with the student while a semester board UI mirrors every change; a
-deterministic core (catalog, requirement engine, validator, CP-SAT generator)
-owns all facts and math, and the LLM only orchestrates and narrates.
+A degree planner for University of Illinois students that runs on your own
+computer. Enter your major and the courses you've finished, and it fills in the
+remaining semesters and checks prerequisites, credit limits and requirements as
+you drag courses around. It's free to run, needs no account, and keeps your plan
+in a file on your machine.
 
-- `backend/` — Django + a model-agnostic agent (`agentchat/providers`).
-- `frontend/` — Vite/React SPA.
+There is also an optional AI advisor you can chat with. It's the only part that
+needs an API key, and it's off until you add one.
 
-## Architecture (one paragraph)
+## Run it
+
+You need [Node.js](https://nodejs.org) 22 or newer, and either
+[uv](https://docs.astral.sh/uv/) or [Python](https://www.python.org/downloads/)
+3.12 or newer. On macOS or Linux:
+
+```bash
+./start.sh
+```
+
+The first run installs everything into this folder and takes a minute or two on
+a normal connection. Then it opens <http://localhost:8000>, which only your
+computer can reach. Press Ctrl+C to stop. If port 8000 is taken, use
+`PORT=8001 ./start.sh`.
+
+On Windows, run it inside [WSL](https://learn.microsoft.com/windows/wsl/install).
+
+**Open my planner** is yours: fill in **My details**, save, then press **Generate
+plan**. You can add completed courses by hand or read them from a transcript PDF,
+which is processed on your computer when the advisor is off. **Try the demo**
+opens a throwaway sample student instead.
+
+Your plan lives in `backend/db.sqlite3`. To back it up, stop the app and copy
+every file starting with that name; delete them to start over.
+
+### What needs a key
+
+| | Without a key | With a key |
+|---|---|---|
+| Generating and editing plans, undo, PDF export | yes | yes |
+| Prerequisite, credit and requirement checks | yes | yes |
+| Course search | yes | yes |
+| Transcript reading | standard layouts | unusual layouts too |
+| Chatting with the advisor | no | yes |
+
+To turn the advisor on, make a file called `backend/.env` containing
+`GEMINI_API_KEY=your-key` and restart. Google offers a free tier through
+[AI Studio](https://aistudio.google.com/apikey), with a small daily limit and
+terms that may let it use your messages for training. If billing is turned on for
+your Google project, chatting costs money. `start.sh` ignores keys set anywhere
+else on your computer, so it never uses one by accident.
+
+## Architecture
 
 The agent runs in-process in Django behind an SSE chat endpoint: a plain async
 view drains an `asyncio.Queue` fed by a provider-neutral manual tool-calling
@@ -23,18 +65,18 @@ destructive changes is enforced server-side: the confirm token goes only to
 the UI, never into model context. Full design: `.docs/agentic-conversion-plan-v2.md`
 (local scratch, not committed).
 
-## Local development
+## Development
 
-Backend (Python 3.13):
+Two servers, so changes show up as you save. Backend (Python 3.13):
 
 ```bash
 cd backend
-python -m venv .venv && . .venv/Scripts/activate   # Windows: .venv\Scripts\Activate.ps1
+python3.13 -m venv .venv && . .venv/bin/activate   # Windows: .venv\Scripts\Activate.ps1
 pip install -r requirements-dev.txt
 python manage.py migrate
-python manage.py seed_from_legacy        # offline catalog bootstrap from legacy_data/
+python manage.py seed_from_legacy        # offline catalog from legacy_data/
 python manage.py load_requirements --all
-DEV_AUTH_BYPASS=1 python manage.py runserver 8000
+DJANGO_DEBUG=1 DEV_AUTH_BYPASS=1 DEMO_MODE=1 python manage.py runserver 8000
 ```
 
 Frontend (Node 22):
@@ -55,7 +97,7 @@ as plain env vars (not `--config`) when either dev server is on a non-default
 port.
 
 With `DEV_AUTH_BYPASS=1` (backend) and `VITE_DEV_USER_ID` (frontend) you are
-signed in without Supabase. Real auth: create a Supabase project, set
+signed in without Supabase; `start.sh` uses the same switch. Real auth: create a Supabase project, set
 `SUPABASE_URL` (+ `VITE_SUPABASE_URL` / `VITE_SUPABASE_ANON_KEY` at build) —
 supabase-js is used for auth only; all data flows through the Django API.
 
@@ -81,40 +123,12 @@ Some rules can't be checked, such as the language requirement or LAS's advanced
 hours. Those are marked "?" and the plan is never called complete while any
 remain, so confirm them with an advisor and the official degree audit.
 
-## Public demo
+## Demo mode
 
-Set `DEMO_MODE=1` on the backend and the home page offers **Try the demo**: each
-visitor gets a throwaway sample student with a solver-generated plan, can drag
-courses, switch between the two supported majors and regenerate. No sign-up, Supabase
-project or LLM key is needed, because demo sessions can only reach the planner
-and catalog, never the chat or transcript uploads. Sample students are deleted
-after `DEMO_SESSION_HOURS` (default 24).
-
-To run it locally from a seeded backend:
-
-```bash
-DJANGO_DEBUG=1 DEMO_MODE=1 python manage.py runserver 8000
-cd ../frontend && npm run dev     # leave VITE_DEV_USER_ID unset
-```
-
-A deployed copy needs its database seeded once: `migrate`, `createcachetable`,
-`seed_from_legacy`, then `load_requirements --all`. The rate limiter expects one
-proxy in front of it; set `TRUSTED_PROXY_COUNT` if your host differs.
-
-### Host the demo
-
-`fly.toml` runs the demo on one small [Fly.io](https://fly.io) machine that sleeps
-when nobody is using it. The image carries its own seeded SQLite database, so
-there is nothing else to set up. With `flyctl` installed and signed in:
-
-```bash
-fly apps create schedullini    # if the name is taken, pick another and edit fly.toml
-fly secrets set --stage DJANGO_SECRET_KEY="$(openssl rand -base64 48)"
-fly deploy --ha=false          # one machine: each would have its own database
-```
-
-Deploying again resets the database, which only affects sample students. Fly has
-no hard spending cap, so set a spend alert under Billing in its dashboard.
+`DEMO_MODE=1`, which `start.sh` sets, adds **Try the demo** to the home page: a
+throwaway sample student with a generated plan. Demo sessions can only reach the
+planner and catalog, never the chat or transcript uploads. Sample students are
+deleted after `DEMO_SESSION_HOURS` (default 24).
 
 ## Testing
 
@@ -126,7 +140,7 @@ no hard spending cap, so set a spend alert under Billing in its dashboard.
 | Eval scenario validation (real catalog, no API calls) | `python manage.py run_evals --validate` | no |
 | Frontend types + units | `cd frontend && npx tsc -p tsconfig.json && npm run test` | no |
 | Frontend lint | `cd frontend && npm run lint` | no |
-| E2E board loop (no LLM) | `npm run cy:run -- --spec cypress/e2e/board-loop.cy.ts` (both dev servers up) | no |
+| End-to-end in a browser (chat specs skip themselves) | `cd frontend && npx cypress install && npm run cy:run` (both dev servers up) | no |
 | E2E chat loop | `CYPRESS_LIVE_LLM=1 npm run cy:run -- --spec cypress/e2e/chat-loop.cy.ts` | yes (backend) |
 
 `test_real_data.py` is a normal (non-`live_llm`) pytest module marked
@@ -134,9 +148,9 @@ no hard spending cap, so set a spend alert under Billing in its dashboard.
 via a session fixture and exercises `generate_into_plan`/`undo`/`coverage` on
 real course data, so it runs by default with `pytest` — no separate command.
 
-House rule enforced throughout: no mocked/stubbed LLM anywhere. Live suites
-run nightly and on PRs labeled `agent` (`.github/workflows/`); a missing key
-fails the job rather than skipping.
+House rule enforced throughout: no mocked/stubbed LLM anywhere. The live
+suites cost money, so they only run when someone starts `live-evals.yml` by hand
+or labels a PR `agent`; a missing key fails the job rather than skipping.
 
 The eval harness (regression rules, baseline workflow, adding scenarios and
 checks, replaying recorded runs) is documented in
@@ -151,25 +165,24 @@ python manage.py sync_gpa                     # Wade Fagen-Ulmschneider GPA data
 python manage.py load_requirements --check-only --all   # YAML referential gate (CI)
 ```
 
+These use free public data and need no key. Run them in `backend/` with the
+virtual environment active. `sync_gpa` adds average grades to the courses in the
+catalog. `sync_catalog` depends on Course Explorer accepting automated requests,
+which it was refusing in December 2026 (it answers 202 with no data).
+
 `seed_from_legacy` exists so a fresh checkout works offline; live syncs
 overwrite it with authoritative data.
 
-## Deployment
+## Hosting
 
-Single container (uvicorn ASGI + whitenoise serving the built SPA):
-
-```bash
-docker build -t schedullini -f Dockerfile .
-docker run -p 8000:8000 --env-file backend/.env schedullini
-```
-
-Runtime env: `DJANGO_SECRET_KEY`, `DATABASE_URL` (Supabase Postgres),
-`LLM_PROVIDER` + the selected provider's key (`GEMINI_API_KEY` by default, or
-`ANTHROPIC_API_KEY`), `SUPABASE_URL` (or JWKS/secret), `DJANGO_ALLOWED_HOSTS`.
-Fly.io/Railway/Render all fit — one container, port 8000, no sidecars.
+This is meant to run locally, and nothing is deployed. The `Dockerfile` still
+builds a single container (uvicorn plus the built page) with Supabase sign-in if
+you ever want to host it; `backend/.env.example` lists every setting.
 
 ## Security
 
+- `start.sh` listens on `127.0.0.1` only and has no sign-in: anyone using your
+  computer can open your plan. Don't use its settings on a public server.
 - CI runs gitleaks on every push (`.gitleaks.toml`); secrets live only in the
   environment / GitHub secrets. `.env` files are gitignored; only
   `.env.example` (empty values) is tracked.

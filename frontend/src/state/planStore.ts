@@ -5,6 +5,7 @@
 import { create } from "zustand";
 
 import { api } from "../api/client";
+import { demoSession } from "../auth/demo";
 import type {
   CourseDetail,
   Highlight,
@@ -191,6 +192,9 @@ export const usePlanStore = create<PlanStore>((set, get) => ({
 
   clearHighlights: () => set({ highlights: [] }),
 }));
+
+// Never show one student's cached board to another.
+demoSession.subscribe(() => usePlanStore.getState().reset());
 
 // Pure reducer — unit-tested; keep free of store references.
 export function applyOpsLocally(plan: PlanPayload, ops: PlanOp[]): PlanPayload {

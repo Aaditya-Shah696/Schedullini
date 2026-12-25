@@ -167,3 +167,24 @@ export interface ThreadDetail {
   events: ThreadEvent[];
   usage: { tokens_in: number; tokens_out: number; cost_millicents: number };
 }
+
+/** GET and POST /api/me. */
+export interface Me {
+  user_id: string;
+  major: string | null;
+  start_term: string | null;
+  grad_term: string | null;
+  max_credits: number;
+  completed: { code: string; term: string }[]; // term "" is transfer or AP credit
+  chat_available: boolean;
+}
+
+export interface TranscriptUpload {
+  id: string;
+  status: string;
+  draft: {
+    terms: Record<string, string[]>;
+    unknown_codes: string[];
+    warnings: string[];
+  };
+}

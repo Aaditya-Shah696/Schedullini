@@ -8,7 +8,6 @@ import styled, { css, keyframes } from "styled-components";
 import { ApiError } from "../../api/client";
 import type { CourseDetail, Violation } from "../../api/types";
 import { api } from "../../api/client";
-import { useAuth } from "../../auth/AuthContext";
 import { usePlanStore } from "../../state/planStore";
 import { useChatStore } from "../../state/chatStore";
 import AddCourseModal from "./AddCourseModal";
@@ -17,13 +16,14 @@ import TermColumn from "./TermColumn";
 
 interface BoardProps {
   showReqs: boolean;
+  chatAvailable: boolean;
   // export spans Board + the requirements sidebar (separate subtrees) —
   // Planner owns the PDF call, this just triggers it
   onExport: () => void;
   exporting: boolean;
 }
 
-export default function Board({ showReqs, onExport, exporting }: BoardProps) {
+export default function Board({ showReqs, chatAvailable, onExport, exporting }: BoardProps) {
   const { plan, loading, violations, highlights, applyEdits, undo, generate, error, fetchPlan } = usePlanStore();
   const sendToChat = useChatStore((s) => s.send);
   const [addTerm, setAddTerm] = useState<string | null>(null);
@@ -33,7 +33,6 @@ export default function Board({ showReqs, onExport, exporting }: BoardProps) {
   // above (whole-board state used for per-card badges)
   const [editViolations, setEditViolations] = useState<Violation[] | null>(null);
 
-  const { isDemo } = useAuth();
   const [generating, setGenerating] = useState(false);
   // set while asking whether to replace a board that already has courses
   const [replaceToken, setReplaceToken] = useState<string | null>(null);
@@ -180,7 +179,7 @@ export default function Board({ showReqs, onExport, exporting }: BoardProps) {
             ))}
           </ul>
           <BannerActions>
-            {!isDemo && <FixBtn
+            {chatAvailable && <FixBtn
               onClick={() => {
                 const detail = editViolations.map((v) => v.detail).join("; ");
                 void sendToChat(`Fix these on my board: ${detail}`);
@@ -212,7 +211,7 @@ export default function Board({ showReqs, onExport, exporting }: BoardProps) {
           ))}
           {plan.terms.length === 0 && (
             <Empty>
-              Your board is empty. Press “Generate plan”, or add a term's courses with the + button once terms exist.
+              Your board is empty. Fill in your details, then press “Generate plan”.
             </Empty>
           )}
         </Grid>
@@ -225,11 +224,11 @@ export default function Board({ showReqs, onExport, exporting }: BoardProps) {
       )}
       {addTerm && (
         <AddCourseModal
-          term={addTerm}
+          title={`Add a course to ${addTerm}`}
           onClose={() => setAddTerm(null)}
-          onAdd={(code, term) => {
+          onAdd={(code) => {
             setAddTerm(null);
-            void run([{ op: "add", code, term }]);
+            void run([{ op: "add", code, term: addTerm }]);
           }}
         />
       )}

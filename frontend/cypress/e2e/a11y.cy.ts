@@ -47,6 +47,9 @@ describe("accessibility (no LLM)", () => {
   });
 
   it("has zero serious/critical violations with the conversation history drawer open", () => {
+    cy.advisorKey(true);
+    cy.visit("/planner");
+    cy.injectAxe();
     cy.get('[data-cy="thread-history"]').click();
     cy.get('[role="dialog"][aria-label="Conversation history"]').should("be.visible");
     cy.checkA11y(undefined, SEVERE, logViolations);

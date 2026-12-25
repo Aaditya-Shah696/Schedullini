@@ -1,4 +1,4 @@
-// The split-pane planner: chat left (~420px, collapsible), board + live
+// The split-pane planner: details or chat left (~420px, collapsible), board + live
 // requirements sidebar right. Mobile: tab switcher.
 
 import { useEffect, useRef, useState } from "react";
@@ -9,12 +9,15 @@ import styled from "styled-components";
 
 import ToggleSwitch from "../components/ToggleSwitch";
 import DemoPanel from "../components/DemoPanel";
+import DetailsPanel from "../components/DetailsPanel";
 import DevUserSwitcher from "../components/DevUserSwitcher";
 import Board from "../components/board/Board";
 import ChatPane from "../components/chat/ChatPane";
 import RequirementsSidebar from "../components/sidebar/RequirementsSidebar";
 import { useAuth } from "../auth/AuthContext";
+import { isLocalApp } from "../auth/supabase";
 import { api } from "../api/client";
+import type { Me } from "../api/types";
 import { usePlanStore } from "../state/planStore";
 import { useChatStore } from "../state/chatStore";
 
@@ -28,6 +31,9 @@ export default function Planner() {
   const { fetchPlan, fetchProgress } = usePlanStore();
   const resumeThread = useChatStore((s) => s.resumeThread);
   const [chatOpen, setChatOpen] = useState(true);
+  // the advisor needs an API key; without one the details form is the whole side panel
+  const [chatAvailable, setChatAvailable] = useState(false);
+  const [sideTab, setSideTab] = useState<"details" | "advisor">("details");
   const [showReqs, setShowReqs] = useState(false);
   const [mobileTab, setMobileTab] = useState<"chat" | "board">("board");
   const [exporting, setExporting] = useState(false);
@@ -50,11 +56,19 @@ export default function Planner() {
   useEffect(() => {
     void fetchPlan();
     void fetchProgress();
+    if (isDemo) return; // no chat in the demo
     // resumes the last conversation for this user, keyed by backend user_id
     // (not email — stable, and what threads are scoped to). Zustand actions
     // are referentially stable, so this only runs once per mount.
-    if (isDemo) return; // no chat in the demo
-    void api.get<{ user_id: string }>("/api/me").then((me) => resumeThread(me.user_id));
+    void api
+      .get<Me>("/api/me")
+      .then((me) => {
+        setChatAvailable(me.chat_available);
+        if (!me.chat_available) return;
+        setSideTab("advisor");
+        void resumeThread(me.user_id);
+      })
+      .catch(() => {}); // the details form reports it
   }, [fetchPlan, fetchProgress, resumeThread, isDemo]);
 
   return (
@@ -63,8 +77,8 @@ export default function Planner() {
         <Brand to="/">Schedullini</Brand>
         <CollapseBtn
           onClick={() => setChatOpen((v) => !v)}
-          title="Toggle chat"
-          aria-label={chatOpen ? "Collapse chat" : "Expand chat"}
+          title="Toggle side panel"
+          aria-label={chatOpen ? "Collapse side panel" : "Expand side panel"}
         >
           {chatOpen ? <GoSidebarCollapse /> : <GoSidebarExpand />}
         </CollapseBtn>
@@ -75,7 +89,7 @@ export default function Planner() {
             data-cy="mobile-tab-chat"
             aria-pressed={mobileTab === "chat"}
           >
-            {isDemo ? "About" : "Chat"}
+            {isDemo ? "About" : chatAvailable ? "Chat" : "Details"}
           </MobileTab>
           <MobileTab
             $active={mobileTab === "board"}
@@ -88,13 +102,37 @@ export default function Planner() {
         </MobileTabs>
         <Account>
           {!isDemo && <DevUserSwitcher />}
-          <span>{email}</span>
-          <SignOut onClick={leave}>{isDemo ? "Exit demo" : "Sign out"}</SignOut>
+          {(isDemo || !isLocalApp) && (
+            <>
+              <span>{email}</span>
+              <SignOut onClick={leave}>{isDemo ? "Exit demo" : "Sign out"}</SignOut>
+            </>
+          )}
         </Account>
       </TopBar>
       <Body>
         <ChatColumn $open={chatOpen} $mobileActive={mobileTab === "chat"}>
-          {isDemo ? <DemoPanel /> : <ChatPane />}
+          {!isDemo && chatAvailable && (
+            <SideTabs>
+              <MobileTab
+                $active={sideTab === "advisor"}
+                aria-pressed={sideTab === "advisor"}
+                onClick={() => setSideTab("advisor")}
+              >
+                Advisor
+              </MobileTab>
+              <MobileTab
+                $active={sideTab === "details"}
+                aria-pressed={sideTab === "details"}
+                onClick={() => setSideTab("details")}
+              >
+                My details
+              </MobileTab>
+            </SideTabs>
+          )}
+          <SidePane>
+            {isDemo ? <DemoPanel /> : chatAvailable && sideTab === "advisor" ? <ChatPane /> : <DetailsPanel />}
+          </SidePane>
         </ChatColumn>
         <BoardColumn $mobileActive={mobileTab === "board"}>
           <ExportRegion ref={exportRef}>
@@ -105,6 +143,7 @@ export default function Planner() {
             <BoardScroll tabIndex={0}>
               <Board
                 showReqs={showReqs}
+                chatAvailable={chatAvailable && !isDemo}
                 onExport={() => void handleExport()}
                 exporting={exporting}
               />
@@ -177,6 +216,19 @@ const MobileTab = styled.button<{ $active: boolean }>`
   font-family: inherit;
 `;
 
+const SideTabs = styled.div`
+  display: flex;
+  gap: 6px;
+  padding: 10px 16px;
+`;
+
+const SidePane = styled.div`
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+`;
+
 const Account = styled.div`
   margin-left: auto;
   display: flex;
@@ -214,10 +266,12 @@ const ChatColumn = styled.div<{ $open: boolean; $mobileActive: boolean }>`
   width: ${(p) => (p.$open ? "420px" : "0")};
   min-width: ${(p) => (p.$open ? "420px" : "0")};
   overflow: hidden;
+  display: flex;
+  flex-direction: column;
   transition: width 200ms ease, min-width 200ms ease;
 
   @media (max-width: 900px) {
-    display: ${(p) => (p.$mobileActive ? "block" : "none")};
+    display: ${(p) => (p.$mobileActive ? "flex" : "none")};
     width: 100%;
     min-width: 0;
   }

@@ -70,6 +70,9 @@ export const devUserId = {
   },
 };
 
+/** The copy start.sh builds: one person on their own computer, so nothing to sign in to or out of. */
+export const isLocalApp = devUserId.enabled && !import.meta.env.DEV;
+
 export const supabase: SupabaseClient | null = url && anonKey ? createClient(url, anonKey) : null;
 
 export async function getAccessToken(): Promise<string | null> {

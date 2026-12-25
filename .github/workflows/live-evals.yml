@@ -1,14 +1,13 @@
-name: nightly live suite + evals
+name: live suite + evals (paid, manual)
 
-# The live suite runs nightly against the real provider, never silently
-# skipped — a missing key fails the job. Model-agnostic: runs under each
+# Costs money: this calls the real AI providers with the keys saved in the
+# repo's secrets. It only runs when someone starts it, and a missing key fails
+# the job. Model-agnostic: runs under each
 # provider (Gemini default, Anthropic optional). Evals track task success,
 # $/turn, latency, and cache hit rate per model, cross-provider, and gate on
 # regressions against the committed baselines in backend/evals/baselines/.
 
 on:
-  schedule:
-    - cron: "17 8 * * *" # 08:17 UTC daily
   workflow_dispatch:
     inputs:
       models:

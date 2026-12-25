@@ -8,12 +8,12 @@ import type { CourseCardData } from "../../api/types";
 import { useModalBehavior } from "../../hooks/useModalBehavior";
 
 interface Props {
-  term: string;
+  title: string;
   onClose: () => void;
-  onAdd: (code: string, term: string) => void;
+  onAdd: (code: string) => void;
 }
 
-export default function AddCourseModal({ term, onClose, onAdd }: Props) {
+export default function AddCourseModal({ title, onClose, onAdd }: Props) {
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<CourseCardData[]>([]);
   const [loading, setLoading] = useState(false);
@@ -50,11 +50,11 @@ export default function AddCourseModal({ term, onClose, onAdd }: Props) {
         data-cy="add-course-modal"
         role="dialog"
         aria-modal="true"
-        aria-label={`Add a course to ${term}`}
+        aria-label={title}
         tabIndex={-1}
       >
         <Header>
-          <h2>Add a course to {term}</h2>
+          <h2>{title}</h2>
           <CloseBtn onClick={onClose} aria-label="Close">
             ×
           </CloseBtn>
@@ -74,7 +74,7 @@ export default function AddCourseModal({ term, onClose, onAdd }: Props) {
           {searchError && <ErrorHint role="alert">{searchError}</ErrorHint>}
           {!loading && !searchError && query.length >= 2 && results.length === 0 && <Hint>No matches.</Hint>}
           {results.map((course) => (
-            <ResultRow key={course.code} onClick={() => onAdd(course.code, term)} data-cy="course-result">
+            <ResultRow key={course.code} onClick={() => onAdd(course.code)} data-cy="course-result">
               <div>
                 <Code>{course.code}</Code>
                 <Title>{course.title}</Title>

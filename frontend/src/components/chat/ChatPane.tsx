@@ -6,7 +6,7 @@ import { GoHistory, GoPaperclip } from "react-icons/go";
 import styled, { css } from "styled-components";
 
 import { ApiError, api, uploadFile } from "../../api/client";
-import type { CourseDetail } from "../../api/types";
+import type { CourseDetail, TranscriptUpload as TranscriptDraft } from "../../api/types";
 import { usePlanStore } from "../../state/planStore";
 import { useChatStore, type ChatEntry } from "../../state/chatStore";
 import { formatCost } from "../../utils/formatCost";
@@ -15,16 +15,6 @@ import CourseDetailModal from "../board/CourseDetailModal";
 import AssistantMarkdown from "./AssistantMarkdown";
 import StagedDiff from "./StagedDiff";
 import ThreadList from "./ThreadList";
-
-interface TranscriptDraft {
-  id: string;
-  status: string;
-  draft: {
-    terms: Record<string, string[]>;
-    unknown_codes: string[];
-    warnings: string[];
-  };
-}
 
 export default function ChatPane() {
   const { entries, quickReplies, streaming, send, stop, resolveConfirm, threadTitle, resuming, usage } =
