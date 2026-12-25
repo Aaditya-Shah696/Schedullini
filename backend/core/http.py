@@ -116,6 +116,11 @@ def api_view(methods: list[str], auth_required: bool = True, rate_limit: int | N
                 check_rate_limit(f"{fn.__name__}:{identity}", limit)
                 if auth_required and not getattr(request, "auth_user_id", None):
                     raise NotAuthenticated("authentication required")
+                if auth_required and getattr(request, "is_demo", False):
+                    from accounts.demo import demo_student_exists
+
+                    if not demo_student_exists(request.auth_user_id):
+                        raise NotAuthenticated("this sample student has expired; start the demo again")
                 return fn(request, *args, **kwargs)
             except SchedulliniError as e:
                 if e.status >= 500:

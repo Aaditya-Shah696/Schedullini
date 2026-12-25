@@ -1,0 +1,29 @@
+# Public demo on Fly.io. See "Host the demo" in README.md.
+app = "schedullini"  # must be unique across Fly; change it if it's taken
+primary_region = "iad"
+
+[build]
+  build-target = "demo"
+
+[env]
+  DJANGO_ALLOWED_HOSTS = ".fly.dev"
+  # Fly's X-Forwarded-For ends with the visitor, then the app's own address.
+  TRUSTED_PROXY_COUNT = "2"
+
+[http_service]
+  internal_port = 8000
+  force_https = true
+  # Sleeps when idle and wakes on the next visit. Unlike "stop", "suspend"
+  # keeps the database file, so sample students survive a nap.
+  auto_stop_machines = "suspend"
+  auto_start_machines = true
+  min_machines_running = 0
+
+  [http_service.concurrency]
+    type = "requests"
+    soft_limit = 20
+    hard_limit = 50
+
+[[vm]]
+  size = "shared-cpu-1x"
+  memory = "512mb"

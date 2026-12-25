@@ -1,6 +1,6 @@
 """Supabase JWT validation middleware.
 
-Sets `request.auth_user_id` (str UUID) or None. Verification order:
+Sets `request.auth_user_id` (str UUID or None) and `request.is_demo`. Verification order:
 - SUPABASE_JWKS_URL set  -> asymmetric keys via PyJWKClient (cached).
 - SUPABASE_JWT_SECRET set -> legacy HS256 shared secret.
 - "demo." tokens -> accounts/demo.py (DEMO_MODE only, limited paths).
@@ -77,10 +77,12 @@ class SupabaseAuthMiddleware:
     def __call__(self, request):
         if self.async_mode:
             return self.__acall__(request)
+        request.is_demo = False
         request.auth_user_id = self._authenticate(request)
         return self.get_response(request)
 
     async def __acall__(self, request):
+        request.is_demo = False
         # _authenticate can block on a JWKS fetch; keep it off the event loop.
         request.auth_user_id = await sync_to_async(self._authenticate, thread_sensitive=False)(request)
         return await self.get_response(request)
@@ -90,6 +92,7 @@ class SupabaseAuthMiddleware:
         if header.startswith("Bearer "):
             token = header[len("Bearer "):].strip()
             if token.startswith(TOKEN_PREFIX):
+                request.is_demo = True
                 return verify_demo_token(token, request.path)
             user_id = verify_token(token)
             if user_id:

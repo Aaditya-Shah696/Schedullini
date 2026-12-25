@@ -94,6 +94,14 @@ def test_tampered_and_expired_tokens_are_refused(mini_catalog, demo_on):
     assert demo.verify_demo_token(token, "/api/plan") is None
 
 
+def test_a_lost_sample_student_is_signed_out_not_recreated_blank(mini_catalog, demo_on):
+    client = _start()
+    assert client.get("/api/plan").status_code == 200
+    Profile.objects.filter(email=demo.DEMO_EMAIL).delete()
+    assert client.get("/api/plan").status_code == 401
+    assert not Profile.objects.exists()
+
+
 def test_unknown_major_is_refused(mini_catalog, demo_on):
     assert _post(Client(), "/api/demo", {"major": "Wizardry"}).status_code == 400
 

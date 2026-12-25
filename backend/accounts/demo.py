@@ -48,6 +48,12 @@ def verify_demo_token(token: str, path: str) -> str | None:
         return None
 
 
+def demo_student_exists(user_id: str) -> bool:
+    """False once a sample student is gone: swept, or lost when a host reset a
+    throwaway database. Their token can still be valid."""
+    return Profile.objects.filter(user_id=user_id, email=DEMO_EMAIL).exists()
+
+
 def demo_majors() -> list[str]:
     return list(
         Major.objects.filter(active=True, requirement_sets__isnull=False).distinct().order_by("name").values_list("name", flat=True)

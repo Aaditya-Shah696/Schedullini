@@ -16,6 +16,11 @@ import json
 import os
 import subprocess
 import sys
+import time
+from concurrent.futures import ThreadPoolExecutor
+
+import pytest
+from django.db import connection
 
 BASE_ENV_KEYS = [
     "DJANGO_DEBUG",
@@ -149,3 +154,33 @@ def test_one_proxy_is_trusted_in_prod_and_none_in_dev():
     assert count() == 1
     assert count(DJANGO_DEBUG="1") == 0
     assert count(TRUSTED_PROXY_COUNT="2") == 2
+
+
+@pytest.mark.django_db(transaction=True)
+def test_sqlite_transactions_that_read_then_write_can_overlap(tmp_path):
+    """Two visitors at once used to get "database is locked"."""
+    from django.conf import settings
+    from django.db.backends.sqlite3.base import DatabaseWrapper
+
+    if connection.vendor != "sqlite":
+        pytest.skip("SQLite only")
+    config = {**connection.settings_dict, "NAME": str(tmp_path / "t.sqlite3"), "OPTIONS": settings.DATABASES["default"]["OPTIONS"]}
+    setup = DatabaseWrapper(config, "setup")
+    with setup.cursor() as cur:
+        cur.execute("CREATE TABLE t (n INTEGER)")
+    setup.close()
+
+    def visit(_):
+        db = DatabaseWrapper(config, "visit")
+        try:
+            with db.cursor() as cur:
+                cur.execute("BEGIN IMMEDIATE" if db.transaction_mode == "IMMEDIATE" else "BEGIN")
+                cur.execute("SELECT count(*) FROM t")
+                time.sleep(0.02)
+                cur.execute("INSERT INTO t VALUES (1)")
+                cur.execute("COMMIT")
+        finally:
+            db.close()
+
+    with ThreadPoolExecutor(5) as pool:
+        list(pool.map(visit, range(10)))

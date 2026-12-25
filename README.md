@@ -101,6 +101,21 @@ A deployed copy needs its database seeded once: `migrate`, `createcachetable`,
 `seed_from_legacy`, then `load_requirements --all`. The rate limiter expects one
 proxy in front of it; set `TRUSTED_PROXY_COUNT` if your host differs.
 
+### Host the demo
+
+`fly.toml` runs the demo on one small [Fly.io](https://fly.io) machine that sleeps
+when nobody is using it. The image carries its own seeded SQLite database, so
+there is nothing else to set up. With `flyctl` installed and signed in:
+
+```bash
+fly apps create schedullini    # if the name is taken, pick another and edit fly.toml
+fly secrets set --stage DJANGO_SECRET_KEY="$(openssl rand -base64 48)"
+fly deploy --ha=false          # one machine: each would have its own database
+```
+
+Deploying again resets the database, which only affects sample students. Fly has
+no hard spending cap, so set a spend alert under Billing in its dashboard.
+
 ## Testing
 
 | Suite | Command | Needs API key |

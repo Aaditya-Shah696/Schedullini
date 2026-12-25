@@ -110,7 +110,7 @@ def test_middleware_dispatches_via_acall_for_an_async_chain(settings):
     assert seen["auth_user_id"] == request.META["HTTP_X_DEV_USER_ID"]
 
 
-@pytest.mark.django_db
+@pytest.mark.django_db(transaction=True)  # the view writes from another thread
 def test_dev_bypass_header_via_async_client(settings):
     """The middleware's async path (__acall__) works end-to-end through
     Django's actual ASGI handler + middleware stack, not just in isolation."""
