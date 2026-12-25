@@ -26,8 +26,10 @@ export default function DetailsPanel() {
   const fileRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
+    let current = true; // a second load must not overwrite what's been typed since the first
     Promise.all([api.get<Me>("/api/me"), api.get<{ majors: { name: string }[] }>("/api/catalog/majors")])
       .then(([saved, list]) => {
+        if (!current) return;
         const names = list.majors.map((m) => m.name);
         setMajors(names);
         const start = saved.start_term ?? nextTerm(NOW);
@@ -38,7 +40,10 @@ export default function DetailsPanel() {
           grad_term: saved.grad_term ?? futureTerms(start)[7],
         });
       })
-      .catch((e: Error) => setMessage({ text: `Couldn't load your details: ${e.message}`, bad: true }));
+      .catch((e: Error) => current && setMessage({ text: `Couldn't load your details: ${e.message}`, bad: true }));
+    return () => {
+      current = false;
+    };
   }, [activeDevUserId]);
 
   if (!me) {

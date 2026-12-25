@@ -1,4 +1,5 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { StrictMode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { Me } from "../api/types";
@@ -54,6 +55,25 @@ describe("DetailsPanel", () => {
       { major: "Other", start_term: start, grad_term: futureTerms(start)[7], max_credits: 18, completed: {}, transcript_id: "" },
     ]);
     expect(screen.getByText(/The AI advisor is off/)).toBeVisible();
+  });
+
+  it("keeps what you've changed when an abandoned load finishes late", async () => {
+    serve({ completed: [{ code: "CS 124", term: "" }] });
+    const reply = vi.mocked(fetch).getMockImplementation()!;
+    const slow: (() => void)[] = [];
+    let loads = 0;
+    vi.mocked(fetch).mockImplementation(async (path, init) => {
+      // StrictMode loads twice; hold back the first, abandoned one
+      if (path === "/api/me" && ++loads === 1) await new Promise<void>((resolve) => slow.push(resolve));
+      return reply(path, init);
+    });
+    render(<DetailsPanel />, { wrapper: StrictMode });
+    fireEvent.click(await screen.findByRole("button", { name: "Remove CS 124" }));
+    await act(async () => {
+      slow.forEach((finish) => finish());
+      await new Promise((resolve) => setTimeout(resolve, 20));
+    });
+    expect(screen.queryByRole("button", { name: "Remove CS 124" })).toBeNull();
   });
 
   it("edits and removes completed courses", async () => {
