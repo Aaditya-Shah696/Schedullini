@@ -168,6 +168,47 @@ export interface ThreadDetail {
   usage: { tokens_in: number; tokens_out: number; cost_millicents: number };
 }
 
+/** POST /api/plan/what-if (planning/what_if.py). */
+export interface WhatIfCourse {
+  code: string;
+  title: string;
+  credits: number;
+}
+
+export interface WhatIfTerm {
+  term: string;
+  credits: number;
+  courses: WhatIfCourse[];
+}
+
+export interface WhatIfPayload {
+  baseline: {
+    generated: boolean; // the board was empty, so the whole plan was made up
+    added: string[]; // courses the board still needed
+    finish: string;
+    terms: WhatIfTerm[];
+    problems: string[];
+  };
+  options: {
+    planned: (WhatIfCourse & { term: string })[];
+    taken: (WhatIfCourse & { term: string })[];
+    away: string[];
+    max_credits: number;
+  };
+  not_checked: string[];
+  scenario:
+    | null
+    | { possible: false }
+    | {
+        possible: true;
+        finish: string;
+        extra_terms: number;
+        terms: WhatIfTerm[];
+        moved: (WhatIfCourse & { from: string; to: string })[];
+        failed: (WhatIfCourse & { from: string; term: string; retake: string }) | null;
+      };
+}
+
 /** GET and POST /api/me. */
 export interface Me {
   user_id: string;

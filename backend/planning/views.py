@@ -1,5 +1,5 @@
 """Plan endpoints: GET /api/plan, POST /api/plan/edits, POST /api/plan/generate,
-POST /api/plan/undo, GET /api/plan/progress. Manual board edits go through the SAME PlanService
+POST /api/plan/undo, POST /api/plan/what-if, GET /api/plan/progress. Manual board edits go through the SAME PlanService
 path as agent tools; the body carries plan_version for optimistic concurrency.
 No LLM call happens on drag — validation here is pure Postgres/engine work.
 """
@@ -15,6 +15,7 @@ from core.ops import parse_ops
 from planning import services
 from planning.engine import degree_status, engine_for
 from planning.validator import validate_board
+from planning.what_if import Changes, what_if
 
 
 class EditsBody(BaseModel):
@@ -38,6 +39,12 @@ def plan(request):
     profile = get_or_create_profile(request.auth_user_id)
     active = services.get_active_plan(request.auth_user_id)
     return JsonResponse(services.plan_payload(active, profile))
+
+
+class WhatIfBody(BaseModel):
+    fail: str = Field(default="", max_length=20)
+    away: str = Field(default="", max_length=20)
+    max_credits: float | None = Field(default=None, ge=6, le=24)
 
 
 @api_view(["POST"])
@@ -90,6 +97,14 @@ def plan_undo(request):
         request.auth_user_id, expected_version=body.plan_version, event_id=body.event_id
     )
     return JsonResponse(result)
+
+
+@api_view(["POST"], rate_limit=60)
+def plan_what_if(request):
+    """Replan around a setback. Saves nothing; an empty body returns the
+    starting plan and the choices for the form."""
+    body = parse_body(request, WhatIfBody)
+    return JsonResponse(what_if(request.auth_user_id, Changes(**body.model_dump())))
 
 
 @api_view(["GET"])

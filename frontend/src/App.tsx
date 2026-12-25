@@ -4,6 +4,7 @@ import { AuthProvider, useAuth } from "./auth/AuthContext";
 import Home from "./pages/Home";
 import Login from "./pages/Login";
 import Planner from "./pages/Planner";
+import WhatIf from "./pages/WhatIf";
 
 function AuthSpinner() {
   return (
@@ -35,6 +36,14 @@ export default function App() {
             element={
               <Guarded>
                 <Planner />
+              </Guarded>
+            }
+          />
+          <Route
+            path="/what-if"
+            element={
+              <Guarded>
+                <WhatIf />
               </Guarded>
             }
           />

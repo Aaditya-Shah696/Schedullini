@@ -3,6 +3,8 @@
 
 import { DndContext, type DragEndEvent } from "@dnd-kit/core";
 import { useState } from "react";
+import { GoQuestion } from "react-icons/go";
+import { Link } from "react-router-dom";
 import styled, { css, keyframes } from "styled-components";
 
 import { ApiError } from "../../api/client";
@@ -143,6 +145,9 @@ export default function Board({ showReqs, chatAvailable, onExport, exporting }: 
         <BtnSecondary onClick={() => void handleUndo()} data-cy="undo">
           Undo last change
         </BtnSecondary>
+        <WhatIfLink to="/what-if" data-cy="what-if">
+          <GoQuestion aria-hidden /> What if…
+        </WhatIfLink>
         <Version data-cy="plan-version">v{plan.plan_version}</Version>
         {/* background refetch with cached data already shown — distinct from the skeleton (nothing yet) state above */}
         {loading && <RefreshingPill data-cy="refreshing-pill">refreshing…</RefreshingPill>}
@@ -282,6 +287,17 @@ const BtnSecondary = styled(Btn)`
   background-color: #fff;
   color: #cc4c04;
   border: 1px solid #ff5f05;
+`;
+
+const WhatIfLink = styled(Link)`
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 6px;
+  color: #b34303;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
 `;
 
 const Version = styled.span`

@@ -27,6 +27,15 @@ describe("accessibility (no LLM)", () => {
     cy.checkA11y(undefined, SEVERE, logViolations);
   });
 
+  it("has zero serious/critical violations on the what-if page", () => {
+    cy.visit("/what-if");
+    cy.get('[data-cy="what-if-fail"]').select("CS 124");
+    cy.get('[data-cy="what-if-changes"]').should("be.visible");
+    cy.get('[data-cy="what-if-terms"] summary').click();
+    cy.injectAxe();
+    cy.checkA11y(undefined, SEVERE, logViolations);
+  });
+
   it("has zero serious/critical violations with the add-course modal open", () => {
     cy.get('[data-term="Fall 2026"] [data-cy="add-course"]').click();
     cy.get('[data-cy="add-course-modal"]').should("be.visible");

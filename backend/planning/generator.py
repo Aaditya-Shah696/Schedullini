@@ -36,6 +36,9 @@ class GenerationRequest:
     total_credits: float | None = None  # default: requirement set's total
     prefer_easier_geneds: bool = True
     locked_placements: dict[str, list[str]] = field(default_factory=dict)  # keep these where they are
+    # Used by planning/what_if.py; the greedy fallback ignores both.
+    stay_near: dict[str, str] = field(default_factory=dict)  # code -> term it should stay in if it can
+    blocked_terms: set[str] = field(default_factory=set)  # place nothing here
 
 
 def select_courses(engine: RequirementEngine, req: GenerationRequest) -> tuple[list[str], list[str]]:
@@ -264,7 +267,9 @@ def select_filler(engine: RequirementEngine, claimed: set[str], credits_needed: 
     return picked
 
 
-def generate_plan(engine: RequirementEngine, req: GenerationRequest) -> dict:
+def choose_courses(engine: RequirementEngine, req: GenerationRequest) -> tuple[list[str], list[str]]:
+    """Everything still to be placed: requirements, the prerequisites they
+    need, and free electives up to the credit total. Returns (codes, suggestions)."""
     selected, suggestions = select_courses(engine, req)
 
     # Fill credit gap before placement so filler gets the same
@@ -279,9 +284,16 @@ def generate_plan(engine: RequirementEngine, req: GenerationRequest) -> dict:
     claimed = taken | set(selected)
     credits_short = round(max(0.0, total_target - engine.total_taken_credits(claimed)), 2)
     if credits_short > 0:
-        filler = select_filler(engine, claimed, credits_short)
-        selected = selected + filler
-        credits_short = round(max(0.0, total_target - engine.total_taken_credits(claimed | set(filler))), 2)
+        selected = selected + select_filler(engine, claimed, credits_short)
+    return selected, suggestions
+
+
+def generate_plan(engine: RequirementEngine, req: GenerationRequest) -> dict:
+    selected, suggestions = choose_courses(engine, req)
+    taken = set(req.completed)
+    for codes in req.locked_placements.values():
+        taken |= set(codes)
+    total_target = req.total_credits or engine.req_set.total_credits
 
     result: dict | None = None
     try:

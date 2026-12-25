@@ -13,7 +13,8 @@ assumption literal so an UNSAT verdict yields a readable unsat core:
 Objective, in order: place every course, then keep each fall/spring term at
 or above the credit minimum until the last course is placed, then smooth
 loads. The minimum is soft, as in the validator: the credits left may simply
-not fill every term.
+not fill every term. With `stay_near`, moving as few courses as possible comes
+before both credit goals.
 """
 
 from __future__ import annotations
@@ -56,7 +57,7 @@ def solve(engine: RequirementEngine, req: GenerationRequest, selected: list[str]
             if info.typically_offered:
                 allowed = info.typically_offered.get(seasons[t], True) is not False
             var = model.NewBoolVar(f"x_{c}_{t}")
-            if not allowed:
+            if not allowed or t in req.blocked_terms:
                 model.Add(var == 0)
             x[(c, t)] = var
         placed[c] = model.NewBoolVar(f"placed_{c}")
@@ -142,7 +143,7 @@ def solve(engine: RequirementEngine, req: GenerationRequest, selected: list[str]
     # used, so a student can finish early but not sit out a term midway.
     min_c = min(tenths(req.min_credits), max_c)
     for i, t in enumerate(terms):
-        if min_c <= 0 or seasons[t] == "summer":
+        if min_c <= 0 or seasons[t] == "summer" or t in req.blocked_terms:
             continue
         needed = model.NewBoolVar(f"needed_{t}")
         if any(req.locked_placements.get(t2) for t2 in terms[i:]):
@@ -155,6 +156,13 @@ def solve(engine: RequirementEngine, req: GenerationRequest, selected: list[str]
         model.Add(short <= min_c * light)
         penalties += [SHORTFALL_WEIGHT * short, LIGHT_TERM_WEIGHT * light]
         worst_penalty += SHORTFALL_WEIGHT * min_c + LIGHT_TERM_WEIGHT
+
+    # One moved course outweighs every credit penalty combined.
+    move_weight = worst_penalty + 1
+    for c in courses:
+        if c in req.stay_near:
+            penalties.append(move_weight * (placed[c] - x.get((c, req.stay_near[c]), 0)))
+            worst_penalty += move_weight
 
     # Placing a course outweighs every penalty combined; among courses that
     # compete for the last seat, prefer easier geneds.

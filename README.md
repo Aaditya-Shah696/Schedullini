@@ -31,6 +31,10 @@ plan**. You can add completed courses by hand or read them from a transcript PDF
 which is processed on your computer when the advisor is off. **Try the demo**
 opens a throwaway sample student instead.
 
+**What if…**, above the board, shows what a failed course, a term off or a lighter
+load would do: when you'd finish and which courses would move. It keeps as much
+of your plan as it can and never changes the board.
+
 Your plan lives in `backend/db.sqlite3`. To back it up, stop the app and copy
 every file starting with that name; delete them to start over.
 
@@ -38,7 +42,7 @@ every file starting with that name; delete them to start over.
 
 | | Without a key | With a key |
 |---|---|---|
-| Generating and editing plans, undo, PDF export | yes | yes |
+| Generating and editing plans, what-if, undo, PDF export | yes | yes |
 | Prerequisite, credit and requirement checks | yes | yes |
 | Course search | yes | yes |
 | Transcript reading | standard layouts | unusual layouts too |

@@ -57,6 +57,7 @@ export default function DemoPanel() {
         <li>Drag a course to an earlier term and see which rule it breaks.</li>
         <li>Remove a required course and watch the requirements list.</li>
         <li>Press “Generate plan” to have the solver repair the board.</li>
+        <li>Open “What if…” to see what failing a course would do.</li>
       </ul>
       <Fine>
         The full app adds an AI advisor you can chat with, which is off here. Sample students are deleted after a

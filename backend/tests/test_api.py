@@ -315,3 +315,17 @@ def test_client_side_routes_serve_the_app(client, settings, tmp_path):
         assert client.get(path).status_code == 404, path
     settings.WHITENOISE_ROOT = None
     assert client.get("/planner").status_code == 404
+
+
+def test_what_if_replans_and_checks_its_input(auth_client, student):
+    path = "/api/plan/what-if"
+    form = post(auth_client, path, {})
+    assert form.status_code == 200, form.content
+    assert form.json()["scenario"] is None
+    assert post(auth_client, path, {"fail": "CS 124"}).json()["scenario"]["possible"]
+    assert post(auth_client, path, {"max_credits": 2}).status_code == 400
+
+    profile, _ = student
+    profile.grad_term = ""
+    profile.save()
+    assert post(auth_client, path, {}).status_code == 400
