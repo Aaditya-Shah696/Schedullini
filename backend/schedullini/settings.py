@@ -171,6 +171,10 @@ AGENT_TURN_TIMEOUT_SECONDS = env_int("AGENT_TURN_TIMEOUT_SECONDS", default=300)
 DAILY_TOKEN_BUDGET = env_int("DAILY_TOKEN_BUDGET", default=500000)  # per user per day
 CHAT_RATE_LIMIT_PER_MINUTE = env_int("CHAT_RATE_LIMIT_PER_MINUTE", default=10)
 API_RATE_LIMIT_PER_MINUTE = env_int("API_RATE_LIMIT_PER_MINUTE", default=120)
+# Proxies in front of the app that append to X-Forwarded-For; the rate limiter
+# reads the visitor's address from there. Too low lumps visitors together; too
+# high lets them fake an address. Prod already assumes a TLS proxy (see below).
+TRUSTED_PROXY_COUNT = env_int("TRUSTED_PROXY_COUNT", default=1 if DJANGO_ENV == "prod" else 0)
 TOOL_RESULT_MAX_CHARS = env_int("TOOL_RESULT_MAX_CHARS", default=6000)
 
 # --- Misc --------------------------------------------------------------------
@@ -204,6 +208,9 @@ elif DJANGO_ENV == "prod":
         "default": {
             "BACKEND": "django.core.cache.backends.db.DatabaseCache",
             "LOCATION": "django_cache",
+            # The default of 300 would evict live rate-limit counters, which
+            # are per visitor.
+            "OPTIONS": {"MAX_ENTRIES": 10_000},
         }
     }
 else:

@@ -98,7 +98,8 @@ cd ../frontend && npm run dev     # leave VITE_DEV_USER_ID unset
 ```
 
 A deployed copy needs its database seeded once: `migrate`, `createcachetable`,
-`seed_from_legacy`, then `load_requirements --all`.
+`seed_from_legacy`, then `load_requirements --all`. The rate limiter expects one
+proxy in front of it; set `TRUSTED_PROXY_COUNT` if your host differs.
 
 ## Testing
 

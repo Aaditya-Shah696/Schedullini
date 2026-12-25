@@ -8,6 +8,7 @@ place request/response conventions live.
 from __future__ import annotations
 
 import functools
+import ipaddress
 import json
 import logging
 import time
@@ -47,6 +48,40 @@ def error_response(exc: SchedulliniError) -> JsonResponse:
     return JsonResponse(exc.to_dict(), status=exc.status)
 
 
+def _network(value: str) -> str | None:
+    """The address to count a visitor by, or None if `value` isn't one. An IPv6
+    visitor usually controls a whole /64, so that counts as one visitor."""
+    value = value.strip()
+    if value.startswith("["):  # [v6]:port
+        value = value[1:].partition("]")[0]
+    elif value.count(":") == 1:  # v4:port
+        value = value.partition(":")[0]
+    try:
+        ip = ipaddress.ip_address(value)
+    except ValueError:
+        return None
+    if ip.version == 4:
+        return str(ip)
+    if ip.ipv4_mapped:
+        return str(ip.ipv4_mapped)
+    return str(ipaddress.ip_network((int(ip), 64), strict=False))
+
+
+def client_ip(request: HttpRequest) -> str:
+    """The visitor's address, seen through settings.TRUSTED_PROXY_COUNT proxies.
+
+    Each proxy appends the address it was called from to X-Forwarded-For, so
+    only that many entries from the right are trustworthy. Anything further
+    left came from the visitor, who could invent a new address per request.
+    """
+    remote = request.META.get("REMOTE_ADDR") or "anon"
+    hops = settings.TRUSTED_PROXY_COUNT
+    forwarded = request.META.get("HTTP_X_FORWARDED_FOR", "").split(",")
+    if 0 < hops <= len(forwarded):
+        remote = _network(forwarded[-hops]) or remote
+    return _network(remote) or remote
+
+
 def check_rate_limit(key: str, limit: int, window_seconds: int = 60) -> None:
     """Fixed-window counter in the cache. Raises RateLimited beyond `limit`."""
     bucket = int(time.time() // window_seconds)
@@ -77,7 +112,7 @@ def api_view(methods: list[str], auth_required: bool = True, rate_limit: int | N
                 # Rate limit before the auth check, so unauthenticated floods
                 # are still throttled. Keyed by IP when there's no identity yet.
                 limit = rate_limit or settings.API_RATE_LIMIT_PER_MINUTE
-                identity = getattr(request, "auth_user_id", None) or request.META.get("REMOTE_ADDR", "anon")
+                identity = getattr(request, "auth_user_id", None) or client_ip(request)
                 check_rate_limit(f"{fn.__name__}:{identity}", limit)
                 if auth_required and not getattr(request, "auth_user_id", None):
                     raise NotAuthenticated("authentication required")

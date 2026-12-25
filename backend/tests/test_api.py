@@ -4,6 +4,8 @@ import pytest
 from django.core.cache import cache
 from django.test import Client, override_settings
 
+from core.http import client_ip
+
 pytestmark = pytest.mark.django_db
 
 
@@ -267,6 +269,39 @@ def test_rate_limit_is_per_identity_not_global(auth_client):
 
     # a different identity still has its own, un-exhausted bucket
     assert auth_client.get("/api/me").status_code == 200
+
+
+@override_settings(API_RATE_LIMIT_PER_MINUTE=3, TRUSTED_PROXY_COUNT=1)
+def test_visitors_behind_a_proxy_are_limited_separately(client: Client):
+    cache.clear()
+
+    def status(forwarded):
+        return client.get("/api/me", REMOTE_ADDR="10.0.0.1", HTTP_X_FORWARDED_FOR=forwarded).status_code
+
+    # Inventing an address on the left doesn't earn a fresh allowance.
+    assert [status(f"9.9.9.{n}, 203.0.113.5") for n in range(4)] == [401, 401, 401, 429]
+    assert status("203.0.113.6") == 401
+
+
+@pytest.mark.parametrize(
+    "hops, forwarded, expected",
+    [
+        (0, "203.0.113.5", "10.0.0.1"),  # no proxy: the header is the visitor's own claim
+        (1, "9.9.9.9, 203.0.113.5", "203.0.113.5"),
+        (2, "9.9.9.9, 203.0.113.5, 172.16.0.1", "203.0.113.5"),
+        (2, "203.0.113.5", "10.0.0.1"),  # skipped a proxy
+        (1, None, "10.0.0.1"),
+        (1, "unknown", "10.0.0.1"),
+        (1, "203.0.113.5:4711", "203.0.113.5"),
+        (1, "[2001:db8:1:2:3::4]:4711", "2001:db8:1:2::/64"),
+        (1, "2001:db8:1:2:ffff::9", "2001:db8:1:2::/64"),
+        (1, "::ffff:203.0.113.5", "203.0.113.5"),
+    ],
+)
+def test_client_ip(rf, settings, hops, forwarded, expected):
+    settings.TRUSTED_PROXY_COUNT = hops
+    headers = {} if forwarded is None else {"HTTP_X_FORWARDED_FOR": forwarded}
+    assert client_ip(rf.get("/", REMOTE_ADDR="10.0.0.1", **headers)) == expected
 
 
 def test_client_side_routes_serve_the_app(client, settings, tmp_path):

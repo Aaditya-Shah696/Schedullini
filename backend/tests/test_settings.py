@@ -25,6 +25,7 @@ BASE_ENV_KEYS = [
     "DJANGO_ALLOWED_HOSTS",
     "SECURE_HSTS_SECONDS",
     "SECURE_SSL_REDIRECT",
+    "TRUSTED_PROXY_COUNT",
 ]
 
 PROBE = """
@@ -35,6 +36,7 @@ from django.conf import settings
 print(json.dumps({
     "DEBUG": settings.DEBUG,
     "DJANGO_ENV": settings.DJANGO_ENV,
+    "TRUSTED_PROXY_COUNT": settings.TRUSTED_PROXY_COUNT,
     "DEV_AUTH_BYPASS": settings.DEV_AUTH_BYPASS,
     "CORS_ALLOW_HEADERS": list(settings.CORS_ALLOW_HEADERS),
     "SECURE_SSL_REDIRECT": getattr(settings, "SECURE_SSL_REDIRECT", None),
@@ -138,3 +140,12 @@ def test_secure_hsts_seconds_is_overridable():
     )
     data = json.loads(result.stdout)
     assert data["SECURE_HSTS_SECONDS"] == 3600
+
+
+def test_one_proxy_is_trusted_in_prod_and_none_in_dev():
+    def count(**env):
+        return json.loads(run_with_env({"DJANGO_SECRET_KEY": "k", **env}).stdout)["TRUSTED_PROXY_COUNT"]
+
+    assert count() == 1
+    assert count(DJANGO_DEBUG="1") == 0
+    assert count(TRUSTED_PROXY_COUNT="2") == 2
