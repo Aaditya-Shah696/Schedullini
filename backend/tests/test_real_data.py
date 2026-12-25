@@ -307,3 +307,31 @@ def test_every_major_gets_a_complete_full_time_four_year_plan(real_catalog):
         if problems or result["engine"] != "cpsat":
             failures[req_set.major.name] = (result["engine"], problems)
     assert failures == {}
+
+
+def test_cs_math_advanced_electives_are_checked_and_planned(real_catalog):
+    """The 18-hour block used to be prose only, so a plan full of introductory
+    filler showed no gap."""
+    from catalog.models import RequirementSet
+    from planning.engine import degree_status
+    from planning.generator import GenerationRequest, generate_plan
+
+    engine = engine_for(RequirementSet.objects.get(major__name="Computer Science + Mathematics"))
+    keys = [f"adv_group_{n}" for n in range(1, 6)] + ["adv_additional"]
+    assert set(keys) <= {p.key for p in engine.coverage(set()) if p.status == "incomplete"}
+
+    result = generate_plan(engine, GenerationRequest(start_term="Fall 2026", grad_term="Spring 2030"))
+    taken = {code for codes in result["terms"].values() for code in codes}
+    coverage = engine.coverage(taken)
+    used = [code for p in coverage if p.key in keys for code in p.satisfied_by]
+    assert len(used) == len(set(used)) == 6
+    assert sum(engine.catalog.credits_of(code) for code in used) >= 18
+    assert not {"MATH 424", "MATH 427"} & taken  # honors courses need consent
+
+    first_term = result["terms"]["Fall 2026"]
+    assert not [code for code in first_term if engine.catalog.get(code).number >= 400]
+
+    verdict = degree_status(coverage, engine.total_taken_credits(taken), engine.req_set.total_credits)
+    assert verdict["status"] == "unverified"
+    assert "Language Requirement" in verdict["unverified"]
+    assert any(s.startswith("Not checked: Language Requirement") for s in result["suggestions"])

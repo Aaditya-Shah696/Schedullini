@@ -53,9 +53,9 @@ def select_courses(engine: RequirementEngine, req: GenerationRequest) -> tuple[l
     claimed: set[str] = set(taken)
 
     for requirement in engine.requirements:
+        if requirement.unmodeled:
+            suggestions.append(f"Not checked: {requirement.label}: {requirement.unmodeled}")
         if requirement.kind == "unmodeled":
-            if requirement.unmodeled:
-                suggestions.append(f"{requirement.label}: {requirement.unmodeled}")
             continue
 
         progress = next(p for p in engine.coverage(taken | set(selected)) if p.key == requirement.key)
@@ -63,7 +63,11 @@ def select_courses(engine: RequirementEngine, req: GenerationRequest) -> tuple[l
             continue
 
         if requirement.kind == "course_list":
+            # "All of" lists need every remaining entry; "choose n" lists stop early.
+            need_n, need_credits = progress.remaining_n, progress.remaining_credits
             for entry in progress.remaining_courses:
+                if need_n <= 0 and need_credits <= 0:
+                    break
                 candidates = [entry["code"], *entry.get("alts", [])]
                 choice = next((c for c in candidates if engine.catalog.get(c)), None)
                 if choice is None:
@@ -72,6 +76,8 @@ def select_courses(engine: RequirementEngine, req: GenerationRequest) -> tuple[l
                 if choice not in claimed:
                     selected.append(choice)
                     claimed.add(choice)
+                need_n -= 1
+                need_credits -= engine.catalog.credits_of(choice)
         else:
             pool = [
                 c
@@ -80,8 +86,16 @@ def select_courses(engine: RequirementEngine, req: GenerationRequest) -> tuple[l
             ]
             if requirement.kind == "gened_category" and req.prefer_easier_geneds:
                 pool.sort(key=lambda c: (-(engine.catalog.get(c).avg_gpa or 0.0), c))
-            else:  # prefer lower-numbered courses with fewer prereqs
-                pool.sort(key=lambda c: (len(engine.catalog.get(c).prereqs), engine.catalog.get(c).number, c))
+            else:  # curated picks first, then lower-numbered courses with fewer prereqs
+                prefer = (requirement.course_filter or {}).get("prefer") or []
+                pool.sort(
+                    key=lambda c: (
+                        prefer.index(c) if c in prefer else len(prefer),
+                        len(engine.catalog.get(c).prereqs),
+                        engine.catalog.get(c).number,
+                        c,
+                    )
+                )
             need_n = progress.remaining_n
             need_credits = progress.remaining_credits
             for code in pool:

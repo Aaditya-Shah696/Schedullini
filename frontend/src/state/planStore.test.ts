@@ -120,6 +120,7 @@ describe("fetchProgress stale flag", () => {
   const initialState = usePlanStore.getState();
   const progress: ProgressPayload = {
     plan_version: 3,
+    degree_status: { status: "incomplete", incomplete: [], unverified: [] },
     total_credits: 12,
     required_credits: 120,
     requirements: [],

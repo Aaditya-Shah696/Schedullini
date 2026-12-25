@@ -293,13 +293,21 @@ def apply_batch(
 
 
 def _progress_delta(engine: RequirementEngine, before_taken, after_taken) -> dict:
-    """{newly_satisfied: [keys], newly_unsatisfied: [keys]} by diffing engine
-    coverage before/after a batch."""
+    """{newly_satisfied, newly_unverified, newly_unsatisfied} key lists, by
+    diffing engine coverage before/after a batch. Unverified: the countable part
+    is now done, but the requirement has a rule the engine can't check."""
     before = {p.key: p.complete for p in engine.coverage(before_taken) if p.computed}
-    after = {p.key: p.complete for p in engine.coverage(after_taken) if p.computed}
-    newly_satisfied = sorted(k for k, done in after.items() if done and not before.get(k, False))
+    after_coverage = [p for p in engine.coverage(after_taken) if p.computed]
+    after = {p.key: p.complete for p in after_coverage}
+    newly_done = [p for p in after_coverage if p.complete and not before.get(p.key, False)]
+    newly_satisfied = sorted(p.key for p in newly_done if p.status == "met")
+    newly_unverified = sorted(p.key for p in newly_done if p.status == "unverified")
     newly_unsatisfied = sorted(k for k, done in before.items() if done and not after.get(k, True))
-    return {"newly_satisfied": newly_satisfied, "newly_unsatisfied": newly_unsatisfied}
+    return {
+        "newly_satisfied": newly_satisfied,
+        "newly_unverified": newly_unverified,
+        "newly_unsatisfied": newly_unsatisfied,
+    }
 
 
 def _check_hard(

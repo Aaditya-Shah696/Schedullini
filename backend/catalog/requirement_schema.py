@@ -35,13 +35,15 @@ class CourseRef(BaseModel):
 
 class CourseFilter(BaseModel):
     model_config = ConfigDict(extra="forbid")
-    subject: str | None = None
+    subject: str | list[str] | None = None  # a list means any of them
     level_gte: int | None = None
     level_lt: int | None = None
     include: list[str] = Field(default_factory=list)
     exclude: list[str] = Field(default_factory=list)
+    # Courses the generator tries first, in order. Doesn't affect what counts.
+    prefer: list[str] = Field(default_factory=list)
 
-    @field_validator("include", "exclude")
+    @field_validator("include", "exclude", "prefer")
     @classmethod
     def _norm(cls, v: list[str]) -> list[str]:
         return [" ".join(c.upper().split()) for c in v]
@@ -57,7 +59,12 @@ class RequirementSpec(BaseModel):
     gened_key: str | None = None
     n_required: int = 0
     min_credits: float = 0
+    # A rule the engine can't check. Even when everything countable is done, the
+    # requirement is shown as needing confirmation, never as met.
     unmodeled: str | None = None
+    # Advice that doesn't put a met requirement in doubt, such as an allowed
+    # substitution.
+    note: str | None = None
 
     @model_validator(mode="after")
     def _kind_consistency(self) -> RequirementSpec:
@@ -91,6 +98,8 @@ class RequirementSetSpec(BaseModel):
     requirements: list[RequirementSpec]
     # Stem of another requirements_data/*.yaml file to inherit from; see resolve_extends().
     extends: str | None = None
+    # Keys of inherited requirements this program doesn't have.
+    omit: list[str] = Field(default_factory=list)
 
     @model_validator(mode="after")
     def _unique_keys(self) -> RequirementSetSpec:
@@ -98,6 +107,8 @@ class RequirementSetSpec(BaseModel):
         dupes = {k for k in keys if keys.count(k) > 1}
         if dupes:
             raise ValueError(f"duplicate requirement keys: {sorted(dupes)}")
+        if self.omit and not self.extends:
+            raise ValueError("omit only makes sense with extends")
         if self.total_credits < 60 or self.total_credits > 200:
             raise ValueError(f"total_credits {self.total_credits} is implausible")
         return self
@@ -111,14 +122,17 @@ def parse_yaml(text: str) -> RequirementSetSpec:
 def resolve_extends(child: RequirementSetSpec, base: RequirementSetSpec) -> RequirementSetSpec:
     """Merge `child`'s requirements onto `base`'s: a `key` match REPLACES the
     base requirement entirely (no field-level merge); a new key is appended;
-    unmentioned base requirements pass through unchanged. Removing an
-    inherited requirement isn't supported — override it to `unmodeled`
-    instead.
+    unmentioned base requirements pass through unchanged, except the keys in
+    `child.omit`, which are dropped.
 
     `major`/`catalog_year`/`total_credits` always come from `child`. The
     returned spec has `extends` cleared."""
-    merged: dict[str, RequirementSpec] = {r.key: r for r in base.requirements}
-    order = [r.key for r in base.requirements]
+    unknown = set(child.omit) - {r.key for r in base.requirements}
+    if unknown:
+        raise ValueError(f"omit names keys the base doesn't have: {sorted(unknown)}")
+    kept = [r for r in base.requirements if r.key not in child.omit]
+    merged: dict[str, RequirementSpec] = {r.key: r for r in kept}
+    order = [r.key for r in kept]
     for req in child.requirements:
         if req.key not in merged:
             order.append(req.key)
@@ -162,7 +176,7 @@ def referential_errors(
                 if alt not in known_codes:
                     errors.append(f"{req.key}: alt {alt!r} (for {ref.code}) not in catalog")
         if req.filter:
-            for code in [*req.filter.include, *req.filter.exclude]:
+            for code in [*req.filter.include, *req.filter.exclude, *req.filter.prefer]:
                 if code not in known_codes:
                     errors.append(f"{req.key}: filter course {code!r} not in catalog")
         if req.kind == "gened_category" and req.gened_key not in known_gened_keys:

@@ -189,3 +189,15 @@ def test_referential_errors_checked_against_resolved_spec():
     errors = referential_errors(merged, known_codes={"CS 225"}, known_gened_keys={"comp_1"})
     assert any("CS 124" in e for e in errors)  # from the untouched base "core" requirement
     assert not any("CS 225" in e for e in errors)
+
+
+def test_omit_drops_an_inherited_requirement():
+    base = parse_yaml(BASE_YAML)
+    child = parse_yaml(CHILD_YAML.replace("extends: base", "extends: base\nomit: [comp_1]"))
+    assert [r.key for r in resolve_extends(child, base).requirements] == ["core", "electives", "extra"]
+
+    typo = parse_yaml(CHILD_YAML.replace("extends: base", "extends: base\nomit: [comp_2]"))
+    with pytest.raises(ValueError, match="comp_2"):
+        resolve_extends(typo, base)
+    with pytest.raises(ValueError):
+        parse_yaml(BASE_YAML + "omit: [core]\n")

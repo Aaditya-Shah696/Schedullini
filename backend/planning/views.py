@@ -13,7 +13,7 @@ from accounts.services import get_or_create_profile
 from core.http import api_view, parse_body
 from core.ops import parse_ops
 from planning import services
-from planning.engine import engine_for
+from planning.engine import degree_status, engine_for
 from planning.validator import validate_board
 
 
@@ -102,9 +102,11 @@ def plan_progress(request):
     state = services.board_state_for(active, profile)
     coverage = engine.coverage(state.all_taken())
     violations = validate_board(state, engine, check_requirements=False)
+    credits = engine.total_taken_credits(state.all_taken())
     payload = {
         "plan_version": active.version,
-        "total_credits": engine.total_taken_credits(state.all_taken()),
+        "degree_status": degree_status(coverage, credits, engine.req_set.total_credits),
+        "total_credits": credits,
         "required_credits": engine.req_set.total_credits,
         "requirements": [p.to_dict() for p in coverage],
         "violations": [v.model_dump() for v in violations],

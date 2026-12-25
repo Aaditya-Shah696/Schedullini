@@ -106,14 +106,17 @@ class Requirement(models.Model):
 
     - course_list:    take `n_required` courses / `min_credits` credits from
                       `courses` (each entry {code, alts[]}); n_required == len
-                      means "all of".
+                      means "all of"; fewer means "choose", and the
+                      generator prefers earlier entries.
     - credits_filter: earn `min_credits` credits (and >= n_required courses)
-                      matching `course_filter` {subject?, level_gte?, level_lt?,
-                      include[], exclude[]}.
+                      matching `course_filter` {subject? (one or a list), level_gte?, level_lt?,
+                      include[], exclude[], prefer[]}.
     - gened_category: n_required courses / min_credits credits carrying the
                       gened category `gened_key`.
 
-    `unmodeled` holds prose the DSL can't express; excluded from coverage math.
+    `unmodeled` holds rules the DSL can't express. They are left out of coverage
+    math, and a requirement that has any is never reported as met, only as
+    needing confirmation. `note` is advice that doesn't affect status.
     """
 
     KINDS = (
@@ -133,6 +136,7 @@ class Requirement(models.Model):
     n_required = models.IntegerField(default=0)
     min_credits = models.FloatField(default=0)
     unmodeled = models.TextField(blank=True, default="")
+    note = models.TextField(blank=True, default="")
     order = models.IntegerField(default=0)
 
     class Meta:

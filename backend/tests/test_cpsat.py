@@ -21,7 +21,7 @@ def _info(code, credits=3.0, prereqs=(), coreqs=(), offered=None):
 
 
 class _Req:
-    key, label, kind, unmodeled = "core", "Core", "course_list", ""
+    key, label, kind, unmodeled, note = "core", "Core", "course_list", "", ""
 
     def __init__(self, courses):
         self.courses = courses

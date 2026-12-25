@@ -59,7 +59,7 @@ class PlanEvent(models.Model):
     ops = models.JSONField(default=list)
     inverse_ops = models.JSONField(default=list)
     violations = models.JSONField(default=list)  # soft violations at apply time
-    progress_delta = models.JSONField(default=dict, blank=True)  # {newly_satisfied, newly_unsatisfied}
+    progress_delta = models.JSONField(default=dict, blank=True)  # {newly_satisfied, newly_unverified, newly_unsatisfied}
     plan_version = models.IntegerField()  # version AFTER this batch applied
     undone = models.BooleanField(default=False)
     created_at = models.DateTimeField(auto_now_add=True)

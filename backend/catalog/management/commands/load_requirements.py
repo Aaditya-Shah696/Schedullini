@@ -100,5 +100,6 @@ class Command(BaseCommand):
                 n_required=req.n_required,
                 min_credits=req.min_credits,
                 unmodeled=req.unmodeled or "",
+                note=req.note or "",
                 order=order,
             )

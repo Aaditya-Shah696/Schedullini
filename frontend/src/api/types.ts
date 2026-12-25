@@ -71,11 +71,15 @@ export interface RequirementProgress {
   }[];
   candidate_count: number;
   complete: boolean;
+  /** "unverified": the app can't confirm it, even if the countable part is done. */
+  status: "met" | "incomplete" | "unverified";
   unmodeled_note: string;
+  note: string;
 }
 
 export interface ProgressPayload {
   plan_version: number;
+  degree_status: { status: "met" | "incomplete" | "unverified"; incomplete: string[]; unverified: string[] };
   total_credits: number;
   required_credits: number;
   requirements: RequirementProgress[];
@@ -152,7 +156,7 @@ export interface ThreadEvent {
   ops: PlanOp[];
   plan_version: number;
   undone: boolean;
-  progress_delta: { newly_satisfied: string[]; newly_unsatisfied: string[] };
+  progress_delta: { newly_satisfied: string[]; newly_unverified: string[]; newly_unsatisfied: string[] };
 }
 
 export interface ThreadDetail {

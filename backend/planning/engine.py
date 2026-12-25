@@ -8,6 +8,8 @@ Counting rules:
 - Gened categories multi-count freely (a course may carry HUM and NW at once).
 - Pure `unmodeled` requirements are excluded from coverage math and returned
   with computed=False; the agent surfaces their prose verbally.
+- `complete` only means the countable part is done. A requirement that also has
+  an `unmodeled` rule gets status "unverified", never "met".
 """
 
 from __future__ import annotations
@@ -97,10 +99,18 @@ class ReqProgress:
     remaining_courses: list[dict] = field(default_factory=list)  # course_list only
     candidate_count: int = 0
     unmodeled: str = ""
+    note: str = ""
 
     @property
     def complete(self) -> bool:
+        """The countable part is done. See `status` before telling a student so."""
         return self.computed and self.remaining_n <= 0 and self.remaining_credits <= 0
+
+    @property
+    def status(self) -> str:
+        if self.computed and not self.complete:
+            return "incomplete"
+        return "met" if self.computed and not self.unmodeled else "unverified"
 
     def to_dict(self) -> dict:
         return {
@@ -114,8 +124,23 @@ class ReqProgress:
             "remaining_courses": self.remaining_courses,
             "candidate_count": self.candidate_count,
             "complete": self.complete,
+            "status": self.status,
             "unmodeled_note": self.unmodeled,
+            "note": self.note,
         }
+
+
+def degree_status(coverage: Iterable[ReqProgress], credits: float, required_credits: float) -> dict:
+    """One verdict for the whole degree: "incomplete" if a checked rule isn't
+    met, "unverified" if the rest can't be checked here, otherwise "met"."""
+    coverage = list(coverage)
+    incomplete = [p.label for p in coverage if p.status == "incomplete"]
+    unverified = [p.label for p in coverage if p.status == "unverified"]
+    if incomplete or credits < required_credits:
+        status = "incomplete"
+    else:
+        status = "unverified" if unverified else "met"
+    return {"status": status, "incomplete": incomplete, "unverified": unverified}
 
 
 class RequirementEngine:
@@ -179,7 +204,8 @@ class RequirementEngine:
         info = self.catalog.get(code)
         if info is None:
             return False
-        if f.get("subject") and info.subject != f["subject"]:
+        subjects = f.get("subject")
+        if subjects and info.subject not in ([subjects] if isinstance(subjects, str) else subjects):
             return False
         if f.get("level_gte") is not None and info.number < f["level_gte"]:
             return False
@@ -214,19 +240,24 @@ class RequirementEngine:
                 out.append(
                     ReqProgress(
                         key=req.key, label=req.label, kind=req.kind, computed=False,
-                        needed_n=0, needed_credits=0, unmodeled=req.unmodeled,
+                        needed_n=0, needed_credits=0, unmodeled=req.unmodeled, note=req.note,
                     )
                 )
                 continue
 
             if req.kind == "course_list":
                 satisfied, remaining_entries = [], []
+                credits = 0.0
                 for entry in req.courses:
+                    # A "choose n" list leaves its extra courses for later requirements.
+                    if len(satisfied) >= req.n_required and credits >= req.min_credits:
+                        break
                     group = {entry["code"], *entry.get("alts", [])}
                     matched = sorted(group & taken_set)
                     if matched:
                         satisfied.append(matched[0])
                         used_major.add(matched[0])
+                        credits += self.catalog.credits_of(matched[0])
                     else:
                         # Enriched with title/credits/prereqs_met/typically_offered
                         # to avoid a get_course round-trip per remaining code.
@@ -241,7 +272,8 @@ class RequirementEngine:
                                 "typically_offered": dict(info.typically_offered) if info else {},
                             }
                         )
-                credits = sum(self.catalog.credits_of(c) for c in satisfied)
+                if len(satisfied) >= req.n_required and credits >= req.min_credits:
+                    remaining_entries = []
                 candidates = [e["code"] for e in remaining_entries]
                 out.append(
                     ReqProgress(
@@ -252,7 +284,7 @@ class RequirementEngine:
                         remaining_credits=max(0.0, req.min_credits - credits),
                         remaining_courses=remaining_entries,
                         candidate_count=len(candidates),
-                        unmodeled=req.unmodeled,
+                        unmodeled=req.unmodeled, note=req.note,
                     )
                 )
 
@@ -260,7 +292,7 @@ class RequirementEngine:
                 # Consume only what's needed (higher level first) so a repeated
                 # filter later still has courses left.
                 eligible = sorted(
-                    (c for c in taken_set if c not in used_major and self.filter_matches(req, c)),
+                    (c for c in taken_set if not self.equivalents(c) & used_major and self.filter_matches(req, c)),
                     key=lambda c: (-(info.number if (info := self.catalog.get(c)) else 0), c),
                 )
                 matched: list[str] = []
@@ -271,7 +303,7 @@ class RequirementEngine:
                     matched.append(c)
                     credits += self.catalog.credits_of(c)
                 used_major.update(matched)
-                candidates = [c for c in self.filter_candidates(req) if c not in taken_set]
+                candidates = [c for c in self.filter_candidates(req) if not self.equivalents(c) & taken_set]
                 out.append(
                     ReqProgress(
                         key=req.key, label=req.label, kind=req.kind, computed=True,
@@ -280,7 +312,7 @@ class RequirementEngine:
                         remaining_n=max(0, req.n_required - len(matched)),
                         remaining_credits=max(0.0, req.min_credits - credits),
                         candidate_count=len(candidates),
-                        unmodeled=req.unmodeled,
+                        unmodeled=req.unmodeled, note=req.note,
                     )
                 )
 
@@ -299,7 +331,7 @@ class RequirementEngine:
                         remaining_n=max(0, req.n_required - len(matched)),
                         remaining_credits=max(0.0, req.min_credits - credits),
                         candidate_count=len(candidates),
-                        unmodeled=req.unmodeled,
+                        unmodeled=req.unmodeled, note=req.note,
                     )
                 )
 
@@ -322,7 +354,7 @@ class RequirementEngine:
                     out.extend(sorted(group & self.catalog.courses.keys()) or [entry["code"]])
             return out
         if req.kind == "credits_filter":
-            return [c for c in self.filter_candidates(req) if c not in taken_set]
+            return [c for c in self.filter_candidates(req) if not self.equivalents(c) & taken_set]
         return [c for c in self.gened_candidates(req) if c not in taken_set]
 
 

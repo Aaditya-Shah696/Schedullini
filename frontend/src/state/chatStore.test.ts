@@ -61,7 +61,7 @@ describe("thread persistence and resume", () => {
         ops: [{ op: "add", code: "CS 225", term: "FA2026" }],
         plan_version: 3,
         undone: false,
-        progress_delta: { newly_satisfied: [], newly_unsatisfied: [] },
+        progress_delta: { newly_satisfied: [], newly_unverified: [], newly_unsatisfied: [] },
       },
     ],
     usage: { tokens_in: 10, tokens_out: 20, cost_millicents: 5 },

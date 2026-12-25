@@ -29,7 +29,7 @@ from core.exceptions import (
 from core.ops import parse_ops
 from core.terms import grad_term_from_date, normalize_term
 from planning import services
-from planning.engine import RequirementEngine
+from planning.engine import RequirementEngine, degree_status
 from planning.validator import apply_ops_to_state, validate_board
 
 
@@ -228,6 +228,8 @@ def find_courses_for_requirement(requirement: str, only_prereqs_met: bool = True
     candidates = c.engine.candidates_for(requirement, taken)
     if not candidates:
         progress = next((p for p in c.engine.coverage(taken) if p.key == requirement), None)
+        if progress is not None and progress.status == "unverified":
+            return _dump({"candidates": [], "note": f"{req.label} can't be fully checked here. {req.unmodeled}"})
         if progress is not None and progress.complete:
             return _dump({"candidates": [], "note": f"{req.label} is already complete; no further candidates needed"})
         return _dump({"candidates": [], "note": f"no catalog candidates found for {req.label}"})
@@ -260,7 +262,9 @@ def find_courses_for_requirement(requirement: str, only_prereqs_met: bool = True
 @tool
 def get_degree_progress() -> str:
     """Per-requirement degree progress: what's satisfied, what remains, how many
-    catalog candidates could fill each gap, plus unmodeled advisory notes. Call
+    catalog candidates could fill each gap, plus unmodeled advisory notes. A
+    status of "unverified" means the system can't confirm it: say what the
+    student must check, never that the requirement or degree is complete. Call
     for "am I on track?", "what do I still need?", or before generating or
     heavily editing a plan.
     """
@@ -269,8 +273,10 @@ def get_degree_progress() -> str:
     plan = services.get_active_plan(c.user_id)
     state = services.board_state_for(plan, profile)
     coverage = c.engine.coverage(state.all_taken())
+    credits = c.engine.total_taken_credits(state.all_taken())
     out = {
-        "total_credits_planned_or_earned": c.engine.total_taken_credits(state.all_taken()),
+        "degree_status": degree_status(coverage, credits, c.engine.req_set.total_credits),
+        "total_credits_planned_or_earned": credits,
         "required_credits": c.engine.req_set.total_credits,
         "requirements": [p.to_dict() for p in coverage],
     }

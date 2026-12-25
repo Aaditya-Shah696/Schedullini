@@ -97,7 +97,10 @@ def build_context_block(
     for p in coverage:
         if not p.computed or p.complete:
             continue
-        if p.kind == "course_list":
+        if p.kind == "course_list" and p.remaining_n < len(p.remaining_courses):
+            options = " / ".join(entry["code"] for entry in p.remaining_courses)
+            remaining_core.append(f"{p.remaining_n} of ({options})")
+        elif p.kind == "course_list":
             for entry in p.remaining_courses:
                 credits = entry.get("credits")
                 remaining_core.append(f"{entry['code']} ({credits:g})" if credits else entry["code"])
@@ -107,6 +110,9 @@ def build_context_block(
         lines.append(f"remaining_core: {_truncated(remaining_core)}")
     if gened_gaps:
         lines.append(f"gened_gaps: {_truncated(gened_gaps)}")
+    unverified = [p.label for p in coverage if p.status == "unverified"]
+    if unverified:
+        lines.append(f"cannot_verify: {_truncated(unverified)}")
 
     lines.append("</context>")
     return "\n".join(lines)

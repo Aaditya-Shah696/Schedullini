@@ -2,7 +2,19 @@
 
 import styled from "styled-components";
 
+import type { ProgressPayload } from "../../api/types";
 import { usePlanStore } from "../../state/planStore";
+
+const MARKS = { met: "✓", incomplete: "•", unverified: "?" };
+
+function verdict({ status, incomplete, unverified }: ProgressPayload["degree_status"]): string {
+  if (status === "met") return "Every requirement is met by this plan.";
+  if (status === "unverified") {
+    return `Everything this app can check is met. Confirm ${unverified.length} more with an advisor (marked ?).`;
+  }
+  const gaps = incomplete.length > 0 ? `${incomplete.length} not met yet` : "More credits needed";
+  return unverified.length > 0 ? `${gaps}, and ${unverified.length} this app can't confirm (marked ?).` : `${gaps}.`;
+}
 
 export default function RequirementsSidebar() {
   const { progress, progressStale } = usePlanStore();
@@ -32,23 +44,26 @@ export default function RequirementsSidebar() {
       <CreditLabel>
         {progress.total_credits} / {progress.required_credits} credits planned or earned
       </CreditLabel>
+      <Verdict data-cy="degree-verdict">{verdict(progress.degree_status)}</Verdict>
       <List tabIndex={0}>
         {progress.requirements.map((req) => (
-          <Item key={req.key} title={req.unmodeled_note || undefined}>
+          <Item key={req.key} title={[req.unmodeled_note, req.note].filter(Boolean).join(" ") || undefined}>
             <ItemHeader>
-              <Status $complete={req.complete} $computed={req.computed}>
-                {req.computed ? (req.complete ? "✓" : "•") : "?"}
-              </Status>
+              <Status $status={req.status}>{MARKS[req.status]}</Status>
               <Label>{req.label}</Label>
             </ItemHeader>
-            {req.computed && !req.complete && (
+            {req.status === "incomplete" && (
               <Remaining>
                 needs {req.remaining.courses > 0 && `${req.remaining.courses} course(s)`}
                 {req.remaining.courses > 0 && req.remaining.credits > 0 && ", "}
                 {req.remaining.credits > 0 && `${req.remaining.credits} credit(s)`}
               </Remaining>
             )}
-            {!req.computed && <Remaining>advisory — ask the advisor</Remaining>}
+            {req.status === "unverified" && (
+              <Remaining>
+                {req.computed ? "courses planned, but one rule isn't checked" : "not checked"} — confirm with an advisor
+              </Remaining>
+            )}
           </Item>
         ))}
       </List>
@@ -93,6 +108,13 @@ const CreditLabel = styled.div`
   padding-bottom: 8px;
 `;
 
+const Verdict = styled.div`
+  font-size: 12px;
+  color: #444;
+  text-align: center;
+  padding: 0 12px 8px;
+`;
+
 const List = styled.div`
   display: flex;
   flex-direction: column;
@@ -112,9 +134,9 @@ const ItemHeader = styled.div`
   align-items: baseline;
 `;
 
-const Status = styled.span<{ $complete: boolean; $computed: boolean }>`
+const Status = styled.span<{ $status: "met" | "incomplete" | "unverified" }>`
   font-weight: 700;
-  color: ${(p) => (!p.$computed ? "#999" : p.$complete ? "#2e9e5b" : "#e8a13c")};
+  color: ${(p) => ({ met: "#2e9e5b", incomplete: "#e8a13c", unverified: "#999" })[p.$status]};
   width: 12px;
 `;
 

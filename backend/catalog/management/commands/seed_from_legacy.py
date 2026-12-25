@@ -24,6 +24,8 @@ from catalog.prereq_parser import COURSE_CODE_RE, parse_group_strings
 SUPPLEMENTAL_COURSES = [
     {"code": "ECE 313", "title": "Probability with Engrg Applic", "credit": 3, "prereqs": ["MATH 257;MATH 415;MATH 416"], "concurrent": []},
     {"code": "STAT 361", "title": "Probability & Statistics for Computer Science", "credit": 3, "prereqs": ["MATH 231"], "concurrent": []},
+    # Cross-listed with MATH 463, which the export has.
+    {"code": "STAT 400", "title": "Statistics and Probability I", "credit": 4, "prereqs": ["MATH 231"], "concurrent": []},
     {"code": "ENG 300", "title": "Grainger Engineering Undergraduate Seminar", "credit": 1, "prereqs": [], "concurrent": []},
 ]
 

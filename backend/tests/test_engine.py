@@ -121,3 +121,73 @@ def test_credits_filter_excludes_graduate_courses_via_level_lt(mini_catalog):
     ue = cov["ug_electives"]
     assert not ue.complete
     assert ue.satisfied_by == []
+
+
+def _add(req_set, **kwargs):
+    from catalog.models import Requirement
+
+    return Requirement.objects.create(requirement_set=req_set, order=10, **kwargs)
+
+
+def test_requirement_with_an_unchecked_rule_is_never_met(mini_catalog):
+    from planning.engine import degree_status, engine_for
+
+    mini_catalog.requirements.filter(key="tech_electives").update(unmodeled="One must be a project course.")
+    mini_catalog.requirements.filter(key="core").update(note="CS 340 can replace CS 341.")
+    taken = {
+        "CS 124", "CS 128", "CS 173", "CS 225", "CS 233", "CS 341", "CS 407", "CS 440",
+        "PHIL 101", "MUS 130", "RHET 105",
+    }
+    coverage = engine_for(mini_catalog).coverage(taken)
+    cov = _by_key(coverage)
+    assert cov["tech_electives"].complete
+    assert cov["tech_electives"].status == "unverified"
+    assert cov["core"].status == "met"  # advice alone doesn't put it in doubt
+    assert cov["language"].status == "unverified"
+
+    verdict = degree_status(coverage, 40, 40)
+    assert verdict == {
+        "status": "unverified", "incomplete": [], "unverified": ["Technical Electives", "Language Requirement"],
+    }
+    assert degree_status(coverage, 39, 40)["status"] == "incomplete"
+    assert degree_status([cov["core"]], 40, 40)["status"] == "met"
+
+
+def test_choose_one_list_leaves_extra_courses_for_a_later_filter(mini_catalog):
+    from planning.engine import engine_for
+
+    mini_catalog.requirements.filter(key="tech_electives").delete()
+    _add(
+        mini_catalog, key="group", label="Group", kind="course_list", n_required=1, min_credits=3,
+        courses=[{"code": "CS 407", "alts": []}, {"code": "CS 440", "alts": []}],
+    )
+    _add(
+        mini_catalog, key="extra", label="Extra", kind="credits_filter", n_required=1, min_credits=3,
+        course_filter={"subject": ["CS", "MATH"], "level_gte": 400},
+    )
+    engine = engine_for(mini_catalog)
+
+    one = _by_key(engine.coverage({"CS 407"}))
+    assert one["group"].complete and one["group"].remaining_courses == []
+    assert not one["extra"].complete  # the group pick can't count twice
+
+    two = _by_key(engine.coverage({"CS 407", "CS 440"}))
+    assert two["group"].satisfied_by == ["CS 407"]
+    assert two["extra"].satisfied_by == ["CS 440"]
+
+
+def test_filter_does_not_count_the_other_name_of_a_used_course(mini_catalog):
+    from planning.engine import engine_for
+
+    mini_catalog.requirements.filter(key="tech_electives").delete()
+    _add(
+        mini_catalog, key="group", label="Group", kind="course_list", n_required=1,
+        courses=[{"code": "CS 407", "alts": ["CS 440"]}],
+    )
+    _add(
+        mini_catalog, key="extra", label="Extra", kind="credits_filter", n_required=1,
+        course_filter={"subject": "CS", "level_gte": 400},
+    )
+    engine = engine_for(mini_catalog)
+    assert not _by_key(engine.coverage({"CS 407", "CS 440"}))["extra"].complete
+    assert engine.candidates_for("extra", {"CS 407"}) == ["CS 445"]
